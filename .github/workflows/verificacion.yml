@@ -1,0 +1,17 @@
+name: Verificación de credenciales
+on: [push, pull_request]
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sin archivos de credenciales
+        run: |
+          prohibidos=$(git ls-files | grep -E -i '(^|/)\.env(\..*)?$|\.pem$|\.key$|\.p12$|\.pfx$|credentials.*\.json$|service[-_]?account.*\.json$|id_rsa' || true)
+          if [ -n "$prohibidos" ]; then echo "Archivos prohibidos:"; echo "$prohibidos"; exit 1; fi
+      - name: Sin llaves ni tokens en el texto
+        run: |
+          if git grep -I -n -E 'AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[0-9A-Za-z]{36}|"private_key_id"|xox[baprs]-[0-9A-Za-z-]+' -- . ':!.github'; then
+            echo "Posible credencial encontrada"; exit 1
+          fi
+          echo "Repositorio limpio"
