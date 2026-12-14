@@ -1,0 +1,18 @@
+# Cifrado en tránsito (Fase 5): servidor HTTPS del gateway.
+# El certificado vive en el Secret "gateway-tls" (lo crea scripts/gke-secrets.sh).
+# Es autofirmado porque el equipo no tiene dominio; con dominio propio se cambia
+# por un certificado administrado por Google o Let's Encrypt.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-tls-conf
+  namespace: blog
+data:
+  tls.conf: |
+    server {
+        listen 8443 ssl;
+        ssl_certificate     /etc/nginx/tls/tls.crt;
+        ssl_certificate_key /etc/nginx/tls/tls.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        include /etc/nginx/routes.inc;
+    }

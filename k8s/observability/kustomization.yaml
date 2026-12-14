@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - prometheus.yaml
+  - grafana.yaml
+# El tablero se guarda como JSON aparte y kustomize lo convierte en ConfigMap.
+configMapGenerator:
+  - name: grafana-dashboard-blog
+    namespace: observability
+    files:
+      - dashboards/blog.json
+generatorOptions:
+  disableNameSuffixHash: true

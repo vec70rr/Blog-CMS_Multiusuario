@@ -1,0 +1,65 @@
+# Variante para Google Kubernetes Engine.
+# scripts/gke-deploy.sh sustituye __PROJECT_ID__, __BUCKET__ y el registro de imágenes.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - gateway-tls.yaml
+patches:
+  # Bucket real de Cloud Storage.
+  - target: {kind: ConfigMap, name: blog-config}
+    patch: |-
+      - op: replace
+        path: /data/MEDIA_BUCKET
+        value: __BUCKET__
+  # Workload Identity: la ServiceAccount de Kubernetes "media" actúa como la cuenta
+  # de servicio de Google blog-media (sin llaves JSON).
+  - target: {kind: ServiceAccount, name: media}
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          iam.gke.io/gcp-service-account: blog-media@__PROJECT_ID__.iam.gserviceaccount.com
+  # Balanceador de carga externo de Google (Fase 4) con HTTP y HTTPS.
+  - target: {kind: Service, name: gateway}
+    patch: |-
+      - op: add
+        path: /spec/type
+        value: LoadBalancer
+      - op: add
+        path: /spec/ports/-
+        value:
+          name: https
+          port: 443
+          targetPort: 8443
+  # El gateway monta el certificado y el bloque de servidor HTTPS.
+  - target: {kind: Deployment, name: gateway}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/ports/-
+        value:
+          containerPort: 8443
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: tls-conf
+          mountPath: /etc/nginx/conf.d/tls.conf
+          subPath: tls.conf
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: tls-cert
+          mountPath: /etc/nginx/tls
+          readOnly: true
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value:
+          name: tls-conf
+          configMap:
+            name: gateway-tls-conf
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value:
+          name: tls-cert
+          secret:
+            secretName: gateway-tls

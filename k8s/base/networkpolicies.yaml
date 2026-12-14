@@ -1,0 +1,55 @@
+# Fase 5 (segmentación de red): por defecto NADIE puede hablar con ningún pod del
+# namespace; después se abre solo lo necesario.
+#   internet -> gateway -> (auth | posts | media) -> base de datos
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-ingress, namespace: blog}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+# El gateway es lo único expuesto hacia fuera.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: gateway-from-anywhere, namespace: blog}
+spec:
+  podSelector: {matchLabels: {app: gateway}}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: 8080}
+        - {port: 8443}
+---
+# Los microservicios solo aceptan tráfico del gateway y de Prometheus (métricas).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: backend-from-gateway, namespace: blog}
+spec:
+  podSelector: {matchLabels: {tier: backend}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: gateway}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: observability}}
+      ports:
+        - {port: 8000}
+---
+# PostgreSQL solo acepta: servicios con la etiqueta db-access, su propia réplica
+# (replicación) y el operador CloudNativePG (administración y failover).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: db-from-backend, namespace: blog}
+spec:
+  podSelector: {matchLabels: {cnpg.io/cluster: blog-db}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {db-access: "true"}}
+        - podSelector: {matchLabels: {cnpg.io/cluster: blog-db}}
+      ports:
+        - {port: 5432}
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: cnpg-system}}
+      ports:
+        - {port: 8000}
+        - {port: 5432}
