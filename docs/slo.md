@@ -5,31 +5,40 @@ Entrega oficial: martes 29 de septiembre de 2026. Ventana de todos los SLOs: **3
 
 ## 0. De dónde sale el techo: disponibilidad compuesta
 
-Compromisos de los SLA del proveedor para la región de México.
-**PENDIENTE (regla de la Práctica 2): cada integrante debe abrir la página oficial de su
-servicio, confirmar la cifra vigente y anotar URL y fecha de consulta; sin eso la cifra no vale.**
+Compromisos tomados de los SLA oficiales vigentes de Google Cloud, consultados el 14 de
+diciembre de 2026. El análisis completo, con capturas, está en la
+[Práctica 2](../practicas/P02/README.md); el diagrama, en
+[arquitectura/dependencias.md](arquitectura/dependencias.md).
 
-| Componente | SLA individual | SLA redundante | Serie / paralelo | Fuente oficial | Consultado |
-|---|---|---|---|---|---|
-| DNS | No se usa (acceso por IP) | — | — | — | — |
-| Balanceador (Cloud Load Balancing) | 99.95 % | 99.95 % | Serie | cloud.google.com/compute/sla | PENDIENTE |
-| Cómputo (nodos de GKE = Compute Engine) | 99.9 % una instancia | 99.95 % varias zonas (Querétaro) | Paralelo entre zonas | cloud.google.com/compute/sla | PENDIENTE |
-| Base de datos (PostgreSQL en el clúster) | Sin SLA propio: depende del cómputo | Primario + réplica en zonas distintas | Paralelo | — | — |
-| Objetos (Cloud Storage regional) | 99.9 % | 99.95 % (multirregión, no usado) | Serie solo para imágenes | cloud.google.com/storage/sla | PENDIENTE |
+| Componente | SLA individual | SLA redundante | Serie / paralelo | Fuente oficial (última modificación) |
+|---|---|---|---|---|
+| DNS | No se usa (acceso por IP) | — | — | — |
+| Balanceador (Cloud Load Balancing) | 99.99 % | 99.99 % | Serie | <https://cloud.google.com/compute/sla> (14/10/2026) |
+| Cómputo (nodos de GKE = Compute Engine) | 99.9 % una instancia | 99.99 % instancias en varias zonas | Paralelo entre zonas | <https://cloud.google.com/compute/sla> (14/10/2026) |
+| Base de datos (PostgreSQL en el clúster) | Sin SLA propio: corre en los mismos nodos | Primario + réplica en zonas distintas | Incluida en el cómputo | — |
+| Objetos (Cloud Storage Standard regional) | 99.9 % | 99.95 % solo en multirregión (fuera de México) | Serie solo para imágenes | <https://cloud.google.com/storage/sla> (14/10/2026) |
 
-Cálculo (serie: se multiplican disponibilidades):
+La versión vigente del SLA de Compute Engine ya no trata a Querétaro como excepción (solo a
+Estocolmo): México tiene 99.99 % en multizona y en balanceo.
 
-- **Sin redundancia** (un solo nodo): 0.9995 × 0.999 × 0.999 = 0.99750 → **99.75 %** → 0.25 % × 43 200 = **108 min/mes**.
-- **Con redundancia** (nodos en dos zonas): 0.9995 × 0.9995 × 0.999 = 0.99800 → **99.80 %** → **86 min/mes**.
-- Solo lectura de publicaciones (no toca Cloud Storage): 0.9995 × 0.9995 = **99.90 %** → 43 min/mes.
+Cálculo (serie: se multiplican disponibilidades; ventana de 43 200 min):
 
-El eslabón débil es el almacenamiento de objetos regional (99.9 %). Subirlo a multirregión
-(99.95 %) sacaría los datos de México, así que se acepta. El plano de control de GKE zonal
-(99.5 %) **no está en serie** con las peticiones: si falla, la aplicación sigue atendiendo,
-pero no hay autoescalado ni reprogramación de pods mientras dure.
+- **Sin redundancia** (un solo nodo): 0.9999 × 0.999 × 0.999 = 0.99790 → **99.79 %** → **90.7 min/mes**.
+- **Con redundancia** (nodos en dos zonas): 0.9999 × 0.9999 × 0.999 = 0.99880 → **99.88 %** → **51.8 min/mes**.
+- Solo lectura de publicaciones (no toca Cloud Storage): 0.9999 × 0.9999 = **99.98 %** → 8.6 min/mes.
+
+El eslabón débil es el almacenamiento de objetos regional (99.9 %): aporta 43.2 de los 51.8
+minutos. Subirlo a multirregión (99.95 %) sacaría los datos de México, así que se acepta. El
+plano de control de GKE zonal (99.5 %, <https://cloud.google.com/kubernetes-engine/sla>)
+**no está en serie** con las peticiones: si falla, la aplicación sigue atendiendo, pero no
+hay autoescalado ni reprogramación de pods mientras dure.
+
+Arquitectura inicial (Fases 1–2): Cloud Run 99.95 % × Cloud SQL `db-f1-micro` **sin
+compromiso** × Cloud Storage 99.9 %. Las instancias de Cloud SQL sin alta disponibilidad no
+están cubiertas por el SLA; con alta disponibilidad (99.95 %) el compuesto sería 99.80 %.
 
 Además del proveedor, nuestras propias fallas (despliegues, errores de configuración, bugs)
-gastan disponibilidad. Por eso los objetivos quedan **por debajo** del 99.80 %.
+gastan disponibilidad. Por eso los objetivos quedan **por debajo** del 99.88 %.
 
 ---
 

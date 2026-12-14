@@ -4,7 +4,7 @@
 |---|---|---|
 | Registro y propuesta | lun 14 sep 2026 | [propuesta.md](propuesta.md) |
 | F1 Modelo de servicio y despliegue | mar 29 sep 2026 | [fase1-modelo-servicio-despliegue.md](fase1-modelo-servicio-despliegue.md) · [costos.md](costos.md) |
-| F2 SLA/SLOs | mar 29 sep 2026 | [slo.md](slo.md) |
+| F2 SLA/SLOs | mar 29 sep 2026 | [fase2.md](fase2.md) · [slo.md](slo.md) · [arquitectura/dependencias.md](arquitectura/dependencias.md) |
 | F3 Partición y elasticidad · F4 Balanceo | mar 3 nov 2026 | [fase3-4-particion-elasticidad-balanceo.md](fase3-4-particion-elasticidad-balanceo.md) |
 | F5 Seguridad | jue 19 nov 2026 | [fase5-seguridad.md](fase5-seguridad.md) |
 | F6 Servicio web / API | mar 24 nov 2026 | [fase6-api.md](fase6-api.md) · [openapi/](openapi/) |

@@ -12,7 +12,7 @@ no solo de su parte.
 | 2 | 1:00 | Problema y usuarios | 1 | Un blog en un servidor es un punto único de falla |
 | 3 | 1:30 | Arquitectura final (diagrama) | 1 | 4 microservicios, GKE, PostgreSQL replicado, Cloud Storage |
 | 4 | 1:30 | F1: por qué Google Cloud y cada modelo de servicio | 2 | CaaS para cómputo, objetos para imágenes; lo que descartamos y por qué |
-| 5 | 1:30 | F2: SLOs y de dónde salen | 3 | Compuesto 99.80 % → SLO 99.5 % → SLA 99.0 %; presupuesto de 216 min |
+| 5 | 1:30 | F2: SLOs y de dónde salen | 3 | Compuesto 99.88 % → SLO 99.5 % → SLA 99.0 %; presupuesto de 216 min |
 | 6 | 1:30 | F3–F4: partición, réplica, balanceo, autoescalado | 3 | Hash por autor; leer de la réplica; HPA |
 | 7 | 1:30 | F5: seguridad por capas | 2 | Menor privilegio, red segmentada, sin secretos en Git |
 | 8 | 1:30 | Resultados medidos: carga y failover | 3 | Números reales contra los SLOs |

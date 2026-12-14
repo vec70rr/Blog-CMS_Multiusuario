@@ -47,7 +47,7 @@ Si sobra tiempo: `./scripts/demo-failover.sh node` (vaciar un nodo completo) y d
 | ¿Qué pasa si se cae auth? | Los tokens ya emitidos siguen sirviendo; no se puede iniciar sesión | `docs/fase7-...md` §2 |
 | ¿Cómo particionaron y por qué por autor? | Hash en 4 particiones; reparte parejo y poda por autor | `services/posts/app/main.py` (DDL) |
 | ¿La réplica puede devolver datos viejos? | Sí, milisegundos; las operaciones que lo requieren leen del primario | función `read()` |
-| ¿De dónde sale el 99.5 %? | Compuesto de SLAs = 99.80 % menos margen para fallas propias | `docs/slo.md` §0 |
+| ¿De dónde sale el 99.5 %? | Compuesto de SLAs = 99.88 % menos margen para fallas propias | `docs/slo.md` §0 |
 | ¿Dónde están las contraseñas? | Secret Manager y Secrets de Kubernetes; hash bcrypt para usuarios | `docs/fase5-seguridad.md` |
 | ¿Cómo sabe media que puede escribir en el bucket? | Workload Identity, sin llaves | `infra/terraform/main.tf` |
 | Cambien algo en vivo | Subir `maxReplicas`, o cambiar el título en `index.html`, y redeplegar | `kubectl apply -k` / `gke-deploy.sh` |

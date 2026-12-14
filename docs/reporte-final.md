@@ -72,7 +72,7 @@ blog sigue disponible).
 | Fase | Decisión | Justificación | Alternativa descartada |
 |---|---|---|---|
 | **F1** Modelo de servicio y despliegue | Nube pública, Google Cloud, región de México. Diseño inicial: Cloud Run + Cloud SQL `db-f1-micro` + Cloud Storage, sin balanceador (≈ 11–13 USD/mes). Al llegar a F3–F7 el cómputo pasó a GKE y la base a PostgreSQL replicado dentro del clúster | Cloud Run escala a cero y dejaba el cómputo en la capa gratuita; pero F7 exige Kubernetes, F3 exige réplica (Cloud SQL con alta disponibilidad cuesta 111 USD/mes) y F4 exige balanceador con autoescalado | VM (cobra 730 h sin tráfico); balanceador global en la etapa inicial (18 USD/mes fijos); Azure (crédito tres veces menor) |
-| **F2** SLA/SLOs | Disponibilidad 99.5 %, 95 % de peticiones < 500 ms, 99 % de publicaciones exitosas; SLA externo 99.0 % | El compuesto de los SLA del proveedor da 99.80 %; se deja margen para fallas propias | 99.9 % o más: imposible de sostener con almacenamiento regional de 99.9 % |
+| **F2** SLA/SLOs | Disponibilidad 99.5 %, 95 % de peticiones < 500 ms, 99 % de publicaciones exitosas; SLA externo 99.0 % | El compuesto de los SLA del proveedor da 99.88 %; se deja margen para fallas propias | 99.9 % o más: imposible de sostener con almacenamiento regional de 99.9 % |
 | **F3** Partición y elasticidad | `posts` particionada por hash del autor en 4; primario + réplica con CloudNativePG; lecturas a la réplica; HPA por CPU | El hash reparte parejo y poda por autor; el operador automatiza la promoción de la réplica | Partición por fecha (punto caliente de escritura); réplica manual |
 | **F4** Balanceo | Balanceador de Google → gateway → Services internos; sondas de disponibilidad; réplicas repartidas en nodos y zonas | Tres niveles de balanceo sin componentes que administrar a mano | Balanceador propio en una VM (punto único de falla) |
 | **F5** Seguridad | Workload Identity, cuentas de servicio mínimas, nodos privados, NetworkPolicy con denegación por defecto, Secret Manager, contenedores sin root | Menor privilegio en nube, red y contenedor; ningún secreto en Git | Llaves JSON de cuentas de servicio; red plana |
@@ -104,8 +104,8 @@ PENDIENTE: reparto y captura en GKE tras la prueba de carga.
 ## 4. SLOs y su cumplimiento medido
 
 Disponibilidad compuesta que acota los objetivos (región de México):
-balanceador 99.95 % × cómputo en dos zonas 99.95 % × almacenamiento de objetos 99.9 % =
-**99.80 %** (86 min/mes). Con un solo nodo sería 99.75 % (108 min/mes).
+balanceador 99.99 % × cómputo en dos zonas 99.99 % × almacenamiento de objetos 99.9 % =
+**99.88 %** (51.8 min/mes). Con un solo nodo sería 99.79 % (90.7 min/mes). Cifras de los SLA vigentes, consultados el 14 de diciembre de 2026 ([Práctica 2](../practicas/P02/README.md)).
 
 | SLO | SLI | Objetivo | Presupuesto de error (30 d) | Medido | ¿Cumple? |
 |---|---|---|---|---|---|
