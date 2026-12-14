@@ -1,0 +1,27 @@
+# Secretos y credenciales: nunca al repositorio
+.env
+*.pem
+*.key
+*.crt
+*credentials*.json
+*service-account*.json
+terraform.tfvars
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
