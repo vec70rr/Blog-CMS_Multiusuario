@@ -1,0 +1,14 @@
+# Copia como terraform.tfvars (ese archivo NO se sube a Git) y ajusta.
+project_id = "tu-id-de-proyecto"
+
+# Querétaro. Si la cuenta de prueba no tiene cuota ahí, usa:
+#   region = "us-central1"
+#   zones  = ["us-central1-a", "us-central1-b"]
+region = "northamerica-south1"
+zones  = ["northamerica-south1-a", "northamerica-south1-b"]
+
+# Tu IP pública con /32 (en Cloud Shell:  curl -s ifconfig.me). Vacío = sin restricción.
+admin_cidrs = []
+
+# Correos de Google de los otros dos integrantes.
+team_developers = []
