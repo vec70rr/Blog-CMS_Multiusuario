@@ -1,0 +1,30 @@
+# PostgreSQL replicado con el operador CloudNativePG (Fase 3).
+# instances: 2 = 1 primario + 1 réplica en streaming, en nodos distintos.
+# Si el primario muere, el operador promueve la réplica automáticamente (failover).
+# Servicios que crea el operador:
+#   blog-db-rw -> siempre apunta al primario (escrituras)
+#   blog-db-ro -> apunta solo a las réplicas (lecturas)
+# Credenciales: Secret "blog-db-app" generado por el operador (username / password).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: blog-db
+  namespace: blog
+spec:
+  instances: 2
+  bootstrap:
+    initdb:
+      database: blog
+      owner: blog
+  storage:
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: preferred

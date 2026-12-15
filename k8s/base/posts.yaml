@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: posts
+  namespace: blog
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: posts
+  namespace: blog
+  labels: {app: posts}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: posts}
+  template:
+    metadata:
+      labels:
+        app: posts
+        tier: backend
+        db-access: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+    spec:
+      serviceAccountName: posts
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: posts}
+      containers:
+        - name: posts
+          image: blog-posts:dev
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: {name: blog-config}
+          env:
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: blog-secrets, key: JWT_SECRET}
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: {name: blog-db-app, key: username}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: blog-db-app, key: password}
+            # Escrituras al primario, lecturas a la réplica.
+            - name: DB_WRITE_URL
+              value: postgresql://$(DB_USER):$(DB_PASSWORD)@blog-db-rw:5432/blog
+            - name: DB_READ_URL
+              value: postgresql://$(DB_USER):$(DB_PASSWORD)@blog-db-ro:5432/blog
+          startupProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: posts
+  namespace: blog
+spec:
+  selector: {app: posts}
+  ports:
+    - port: 8000
+      targetPort: 8000

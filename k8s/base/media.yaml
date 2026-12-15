@@ -1,0 +1,85 @@
+# En GKE esta ServiceAccount se enlaza (Workload Identity) con una cuenta de servicio
+# de Google que SOLO puede leer y escribir objetos del bucket de imágenes.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: media
+  namespace: blog
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: media
+  namespace: blog
+  labels: {app: media}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: media}
+  template:
+    metadata:
+      labels:
+        app: media
+        tier: backend
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+    spec:
+      serviceAccountName: media
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: media}
+      containers:
+        - name: media
+          image: blog-media:dev
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: {name: blog-config}
+          env:
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: blog-secrets, key: JWT_SECRET}
+          startupProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            # Las cargas grandes usan un archivo temporal; la raíz es de solo lectura.
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: media
+  namespace: blog
+spec:
+  selector: {app: media}
+  ports:
+    - port: 8000
+      targetPort: 8000

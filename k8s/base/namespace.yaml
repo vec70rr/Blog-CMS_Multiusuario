@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: blog
+  labels:
+    # Pod Security Standards: el namespace rechaza pods privilegiados.
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blog-config
+  namespace: blog
+data:
+  MEDIA_BUCKET: blog-media-local
+  ADMIN_USERS: admin
+  JWT_TTL_SECONDS: "3600"

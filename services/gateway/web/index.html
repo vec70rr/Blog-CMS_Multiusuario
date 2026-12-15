@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog CMS · 7CV1</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="#" id="home-link">Blog CMS</a></h1>
+    <nav id="nav"></nav>
+  </header>
+
+  <main>
+    <p id="message" role="status"></p>
+
+    <section id="view-list">
+      <h2>Publicaciones</h2>
+      <div id="posts"></div>
+      <button id="more" hidden>Ver más</button>
+    </section>
+
+    <section id="view-post" hidden>
+      <article id="post"></article>
+      <h3>Comentarios</h3>
+      <div id="comments"></div>
+      <form id="comment-form" hidden>
+        <textarea name="body" required maxlength="2000" placeholder="Escribe un comentario"></textarea>
+        <button>Comentar</button>
+      </form>
+    </section>
+
+    <section id="view-auth" hidden>
+      <h2 id="auth-title">Entrar</h2>
+      <form id="auth-form">
+        <label>Usuario <input name="username" required pattern="[A-Za-z0-9_]{3,30}"></label>
+        <label id="email-field" hidden>Correo <input name="email" type="email"></label>
+        <label>Contraseña <input name="password" type="password" required minlength="8" maxlength="72"></label>
+        <button id="auth-submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="view-editor" hidden>
+      <h2>Nueva publicación</h2>
+      <form id="post-form">
+        <label>Título <input name="title" required minlength="3" maxlength="200"></label>
+        <label>Texto <textarea name="body" required rows="10" maxlength="20000"></textarea></label>
+        <label>Imagen de portada (JPEG, PNG, GIF o WebP, máx. 5 MB)
+          <input name="cover" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+        </label>
+        <button>Publicar</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>Sistemas Distribuidos 7CV1 · ESCOM-IPN · <a href="/api/posts/docs">API</a></footer>
+  <script src="/app.js"></script>
+</body>
+</html>

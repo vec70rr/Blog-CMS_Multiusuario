@@ -1,0 +1,74 @@
+# Fase 3-4 (elasticidad): cada servicio escala entre 2 y N réplicas según CPU.
+# 60 % es relativo al "request" de CPU del contenedor (100m -> escala al pasar ~60m promedio).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: auth, namespace: blog}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: auth}
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 60}}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: posts, namespace: blog}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: posts}
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 60}}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: media, namespace: blog}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: media}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 60}}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: gateway, namespace: blog}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: gateway}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 60}}
+---
+# PodDisruptionBudget: en un mantenimiento (drain de nodo) siempre queda al menos 1 réplica.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: auth, namespace: blog}
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: auth}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: posts, namespace: blog}
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: posts}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: media, namespace: blog}
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: media}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: gateway, namespace: blog}
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: gateway}}
