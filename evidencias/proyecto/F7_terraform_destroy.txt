@@ -1,0 +1,34 @@
+$ tail -12 F7_terraform_destroy.txt
+google_service_account.nodes: Destruction complete after 1s
+google_container_cluster.blog: Destruction complete after 5m3s
+google_compute_subnetwork.nodes: Destruction complete after 21s
+google_compute_network.vpc: Destruction complete after 33s
+google_project_service.apis["storage.googleapis.com"]: Destruction complete after 0s
+google_project_service.apis["iam.googleapis.com"]: Destruction complete after 0s
+google_project_service.apis["cloudresourcemanager.googleapis.com"]: Destruction complete after 0s
+google_project_service.apis["secretmanager.googleapis.com"]: Destruction complete after 0s
+google_project_service.apis["compute.googleapis.com"]: Destruction complete after 0s
+google_project_service.apis["container.googleapis.com"]: Destruction complete after 0s
+google_project_service.apis["artifactregistry.googleapis.com"]: Destruction complete after 0s
+Destroy complete! Resources: 26 destroyed.
+
+$ gcloud compute instances list 2>&1
+Listed 0 items.
+
+$ gcloud compute disks list 2>&1
+Listed 0 items.
+
+$ gcloud compute addresses list 2>&1
+Listed 0 items.
+
+$ gcloud compute forwarding-rules list 2>&1
+Listed 0 items.
+
+$ gcloud container clusters list 2>&1
+
+
+$ gcloud compute networks list 2>&1
+Listed 0 items.
+
+$ gcloud storage buckets list --format="value(name)" 2>&1
+

@@ -1,0 +1,33 @@
+$ grep -E '^== ' F4_hpa_watch_prueba2.txt | sed -n '1p;8p;16p;24p;$p'   # nodos al inicio, durante y al final
+== 11:19:32 nodos=4
+== 11:21:20 nodos=4
+== 11:23:24 nodos=4
+== 11:25:28 nodos=4
+== 11:27:33 nodos=4
+
+$ awk '/^==/{t=$2} /^(auth|posts|gateway) /{print t, $0}' F4_hpa_watch_prueba2.txt | sed -n '1,3p;25,27p;49,51p;73,75p'   # HPA durante la prueba
+11:19:32 auth cpu: 1%/60% 2 replicas=4
+11:19:32 gateway cpu: 0%/60% 2 replicas=4
+11:19:32 posts cpu: 3%/60% 2 replicas=4
+11:21:36 auth cpu: 110%/60% 2 replicas=6
+11:21:36 gateway cpu: 44%/60% 2 replicas=2
+11:21:36 posts cpu: 104%/60% 2 replicas=6
+11:23:40 auth cpu: 91%/60% 2 replicas=8
+11:23:40 gateway cpu: 75%/60% 2 replicas=4
+11:23:40 posts cpu: 167%/60% 2 replicas=6
+11:25:44 auth cpu: 102%/60% 2 replicas=8
+11:25:44 gateway cpu: 66%/60% 2 replicas=4
+11:25:44 posts cpu: 164%/60% 2 replicas=6
+
+$ kubectl get nodes -L topology.kubernetes.io/zone
+NAME                              STATUS   ROLES    AGE   VERSION               ZONE
+gke-blog-gke-main-86a41e45-mg47   Ready    <none>   40m   v1.36.6-gke.1146000   northamerica-south1-b
+gke-blog-gke-main-86a41e45-sm2m   Ready    <none>   16m   v1.36.6-gke.1146000   northamerica-south1-b
+gke-blog-gke-main-dae11425-jkzp   Ready    <none>   11m   v1.36.6-gke.1146000   northamerica-south1-a
+gke-blog-gke-main-dae11425-jt8g   Ready    <none>   40m   v1.36.6-gke.1146000   northamerica-south1-a
+
+$ kubectl get events -A --field-selector reason=TriggeredScaleUp -o custom-columns=MOTIVO:.reason,MENSAJE:.message
+MOTIVO             MENSAJE
+TriggeredScaleUp   Pod triggered scale-up: [{https://www.googleapis.com/compute/v1/projects/blog-cms-7cv1-vec70rr/zones/northamerica-south1-b/instanceGroups/gke-blog-gke-main-86a41e45-grp 1->2 (max: 2)}]
+TriggeredScaleUp   Pod triggered scale-up: [{https://www.googleapis.com/compute/v1/projects/blog-cms-7cv1-vec70rr/zones/northamerica-south1-a/instanceGroups/gke-blog-gke-main-dae11425-grp 1->2 (max: 2)}]
+TriggeredScaleUp   Pod triggered scale-up: [{https://www.googleapis.com/compute/v1/projects/blog-cms-7cv1-vec70rr/zones/northamerica-south1-b/instanceGroups/gke-blog-gke-main-86a41e45-grp 1->2 (max: 2)}]

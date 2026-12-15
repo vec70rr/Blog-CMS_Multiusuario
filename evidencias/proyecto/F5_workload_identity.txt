@@ -1,0 +1,21 @@
+$ kubectl -n blog get serviceaccount media -o jsonpath="{.metadata.annotations}"; echo
+{"iam.gke.io/gcp-service-account":"blog-media@blog-cms-7cv1-vec70rr.iam.gserviceaccount.com","kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"v1\",\"automountServiceAccountToken\":false,\"kind\":\"ServiceAccount\",\"metadata\":{\"annotations\":{\"iam.gke.io/gcp-service-account\":\"blog-media@blog-cms-7cv1-vec70rr.iam.gserviceaccount.com\"},\"name\":\"media\",\"namespace\":\"blog\"}}\n"}
+
+$ gcloud iam service-accounts get-iam-policy blog-media@blog-cms-7cv1-vec70rr.iam.gserviceaccount.com --format="table(bindings.role,bindings.members)"
+ROLE                                MEMBERS
+['roles/iam.workloadIdentityUser']  [['serviceAccount:blog-cms-7cv1-vec70rr.svc.id.goog[blog/media]']]
+
+$ gcloud storage buckets get-iam-policy gs://blog-cms-7cv1-vec70rr-blog-media --format="table(bindings.role,bindings.members)"
+ROLE                                                                                                                                                                         MEMBERS
+['roles/storage.legacyBucketOwner', 'roles/storage.legacyBucketReader', 'roles/storage.legacyObjectOwner', 'roles/storage.legacyObjectReader', 'roles/storage.objectAdmin']  [['projectEditor:blog-cms-7cv1-vec70rr', 'projectOwner:blog-cms-7cv1-vec70rr'], ['projectViewer:blog-cms-7cv1-vec70rr'], ['projectEditor:blog-cms-7cv1-vec70rr', 'projectOwner:blog-cms-7cv1-vec70rr'], ['projectViewer:blog-cms-7cv1-vec70rr'], ['serviceAccount:blog-media@blog-cms-7cv1-vec70rr.iam.gserviceaccount.com']]
+
+$ gcloud storage buckets describe gs://blog-cms-7cv1-vec70rr-blog-media --format="yaml(public_access_prevention,uniform_bucket_level_access,default_kms_key,versioning_enabled)"
+public_access_prevention: enforced
+uniform_bucket_level_access: true
+versioning_enabled: true
+
+$ gcloud iam service-accounts keys list --iam-account blog-media@blog-cms-7cv1-vec70rr.iam.gserviceaccount.com --managed-by=user   # sin llaves descargadas
+Listed 0 items.
+
+$ curl -s -o /dev/null -w "Lectura anónima directa al bucket: HTTP %{http_code}\n" https://storage.googleapis.com/blog-cms-7cv1-vec70rr-blog-media/$(gcloud storage ls gs://blog-cms-7cv1-vec70rr-blog-media | head -1 | xargs basename)
+Lectura anónima directa al bucket: HTTP 403

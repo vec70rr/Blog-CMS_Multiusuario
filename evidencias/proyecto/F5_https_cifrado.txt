@@ -1,0 +1,20 @@
+$ curl -skv https://34.51.85.213/healthz 2>&1 | grep -E "SSL connection|subject:|expire date|HTTP/|^ok"
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519 / RSASSA-PSS
+*  subject: CN=blog-cms.local
+*  expire date: Mar 15 16:48:51 2027 GMT
+* using HTTP/1.x
+> GET /healthz HTTP/1.1
+< HTTP/1.1 200 OK
+ok
+
+$ curl -sI http://34.51.85.213/ | grep -iE "^HTTP|x-content-type|x-frame|referrer|content-security"
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; img-src 'self' data:
+
+$ kubectl -n blog exec blog-db-1 -c postgres -- psql -U postgres -d blog -tAc "select username, left(password_hash,7) as hash_bcrypt from auth.users limit 3"
+mariana|$2b$12$
+jorge|$2b$12$
+sofia|$2b$12$

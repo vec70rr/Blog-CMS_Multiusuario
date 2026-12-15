@@ -1,0 +1,36 @@
+$ grep -c "Creation complete" F7_terraform_apply.txt   # recursos creados por terraform apply
+26
+
+$ tail -32 F7_terraform_apply.txt
+google_project_service.apis["storage.googleapis.com"]: Creation complete after 4s 
+google_project_service.apis["container.googleapis.com"]: Creation complete after 4s 
+google_project_service.apis["iam.googleapis.com"]: Creation complete after 4s 
+google_project_service.apis["artifactregistry.googleapis.com"]: Creation complete after 4s 
+google_project_service.apis["compute.googleapis.com"]: Creation complete after 4s 
+google_service_account.media: Creation complete after 12s 
+google_project_service.apis["secretmanager.googleapis.com"]: Creation complete after 13s 
+google_project_service.apis["cloudresourcemanager.googleapis.com"]: Creation complete after 13s 
+google_secret_manager_secret.jwt: Creation complete after 2s 
+google_service_account.nodes: Creation complete after 16s 
+google_storage_bucket.media: Creation complete after 3s 
+google_storage_bucket_iam_member.media_objects: Creation complete after 7s 
+google_project_iam_member.nodes["roles/monitoring.viewer"]: Creation complete after 9s 
+google_project_iam_member.nodes["roles/monitoring.metricWriter"]: Creation complete after 9s 
+google_project_iam_member.nodes["roles/logging.logWriter"]: Creation complete after 9s 
+google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]: Creation complete after 9s 
+google_project_iam_member.nodes["roles/artifactregistry.reader"]: Creation complete after 9s 
+google_artifact_registry_repository.blog: Creation complete after 13s 
+google_compute_network.vpc: Creation complete after 23s 
+google_compute_firewall.master_to_webhooks: Creation complete after 12s 
+google_compute_router.router: Creation complete after 15s 
+google_compute_subnetwork.nodes: Creation complete after 24s 
+google_compute_router_nat.nat: Creation complete after 11s 
+google_container_cluster.blog: Creation complete after 6m57s 
+google_service_account_iam_member.media_workload_identity: Creation complete after 4s 
+google_container_node_pool.main: Creation complete after 1m32s 
+Apply complete! Resources: 26 added, 0 changed, 0 destroyed.
+bucket = "blog-cms-7cv1-vec70rr-blog-media"
+cluster_name = "blog-gke"
+cluster_zone = "northamerica-south1-a"
+get_credentials = "gcloud container clusters get-credentials blog-gke --zone northamerica-south1-a --project blog-cms-7cv1-vec70rr"
+registry = "northamerica-south1-docker.pkg.dev/blog-cms-7cv1-vec70rr/blog"

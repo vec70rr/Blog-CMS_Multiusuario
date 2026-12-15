@@ -1,0 +1,30 @@
+$ cat F7_failover_db_kubectl.txt
+$ kubectl -n blog get cluster blog-db   # antes
+NAME      AGE   INSTANCES   READY   STATUS                     PRIMARY
+blog-db   24m   2           2       Cluster in healthy state   blog-db-1
+
+$ kubectl -n blog delete pod blog-db-1   # primario, t≈10 s de la sonda
+pod "blog-db-1" deleted from blog namespace
+Nuevo primario: blog-db-2 a los 2.6 s
+2 instancias listas otra vez (la anterior volvió como réplica) a los 23.6 s
+
+$ kubectl -n blog get cluster blog-db   # después
+NAME      AGE   INSTANCES   READY   STATUS                     PRIMARY
+blog-db   25m   2           2       Cluster in healthy state   blog-db-2
+
+NAME        READY   STATUS    RESTARTS   AGE   INSTANCEROLE
+blog-db-1   1/1     Running   0          22s   replica
+blog-db-2   1/1     Running   0          23m   primary
+
+$ awk '{print $3, "HTTP", $5}' F7_failover_db_sonda.txt | sort | uniq -c   # resumen de la sonda
+      1 escritura HTTP 0
+     87 escritura HTTP 201
+    157 lectura HTTP 200
+
+$ awk '$3=="escritura"' F7_failover_db_sonda.txt | sed -n 9,14p   # escrituras alrededor del failover
+t=   8.7s escritura HTTP 201     44 ms
+t=   9.7s escritura HTTP 201     37 ms
+t=  10.7s escritura HTTP 0   3014 ms
+t=  13.7s escritura HTTP 201    270 ms
+t=  14.7s escritura HTTP 201     40 ms
+t=  15.7s escritura HTTP 201     33 ms
