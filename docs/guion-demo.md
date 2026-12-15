@@ -1,21 +1,24 @@
 # Guion de la demo final en vivo (≈ 10 minutos)
 
-Demo oficial: martes 8 de diciembre de 2026. Se evalúan 40 puntos aquí: sistema en Kubernetes
+Se evalúan 40 puntos aquí: sistema en Kubernetes
 con observabilidad (25) y escalabilidad/resiliencia en vivo (15).
 
 ## Antes de entrar (30 minutos antes)
 
 1. Clúster creado desde el día anterior (`terraform apply` + `./scripts/gke-deploy.sh`).
 2. Comprobar: `kubectl -n blog get pods -o wide` → todo `Running`, réplicas en nodos distintos.
-3. Sembrar contenido: registrar 3 usuarios y publicar 5–6 textos con imagen.
+3. Sembrar contenido: `python3 scripts/sembrar_demo.py http://EXTERNAL-IP` (3 autores, 5
+   publicaciones con portada y comentarios), y publicar una más en vivo desde el navegador.
 4. Abrir y dejar listas **cuatro ventanas**:
    - **A.** Navegador con el blog (`http://EXTERNAL-IP`).
    - **B.** Grafana (`kubectl -n observability port-forward svc/grafana 3000:3000`), tablero
      «Blog CMS», rango 15 min, refresco 10 s.
    - **C.** Terminal con `./scripts/demo-failover.sh watch http://EXTERNAL-IP`.
+     Para medir (lecturas y escrituras con tiempos): `python3 scripts/sonda_failover.py http://EXTERNAL-IP 120`.
    - **D.** Terminal libre para los comandos.
-5. Plan B si falla la red del salón: el mismo sistema en kind (`.\scripts\local-kind.ps1`) en
-   una laptop, y capturas de los ensayos en `evidencias/`.
+5. Plan B si falla la red del salón: el mismo sistema en kind (`./scripts/local-kind.sh` o
+   `.\scripts\local-kind.ps1`) en una laptop, y las capturas del ensayo completo en GKE en
+   `evidencias/proyecto/` (ver su README: cada paso del guion tiene su captura).
 
 ## Guion
 
@@ -29,7 +32,9 @@ con observabilidad (25) y escalabilidad/resiliencia en vivo (15).
 | 7–9 | Integrante 3 | **Failover** | `./scripts/demo-failover.sh pod` y luego `db` | Ventana C sigue respondiendo 200; el primario cambia de instancia |
 | 9–10 | Integrante 1 | Seguridad en una línea y cierre | `kubectl -n blog get networkpolicy` · consola: bucket privado | Menor privilegio, red segmentada, secretos fuera de Git |
 
-Carga para el minuto 5 (versión corta, 3 minutos):
+Carga para el minuto 5 (versión corta, 3 minutos). En el ensayo, con 120 usuarios virtuales
+el HPA llevó auth a 8 réplicas y posts a 6 y GKE pasó de 2 a 4 nodos; con 80 el efecto es
+menor pero visible:
 
 ```bash
 docker run --rm -i -e BASE_URL=http://EXTERNAL-IP -e PEAK_VUS=80 grafana/k6 run \

@@ -44,7 +44,21 @@ flowchart LR
 | Infraestructura | Terraform (VPC, GKE, bucket, IAM, Secret Manager) | `infra/terraform` |
 | Prueba de carga | k6 | `loadtest/` |
 
-Documentación por fase en [`docs/`](docs/README.md) · bitácora en [`bitacora/`](bitacora/).
+Documentación por fase en [`docs/`](docs/README.md) · bitácora en [`bitacora/`](bitacora/) ·
+evidencias del despliegue en GKE en [`evidencias/proyecto/`](evidencias/proyecto/README.md).
+
+## Resultados medidos en GKE
+
+| Prueba | Resultado |
+|---|---|
+| Carga k6, 8 min, hasta 120 usuarios virtuales | 102 902 peticiones (214/s), 0.01 % de fallas, p95 460 ms: cumple los tres SLOs |
+| Autoescalado | HPA: auth 2→8, posts 2→6, gateway 2→4 réplicas; nodos 2→4 |
+| Matar un pod de posts | 0 peticiones fallidas; réplica repuesta en 9.4 s |
+| Matar el primario de PostgreSQL | Réplica promovida en 2.6 s; 1 escritura fallida en ~3 s |
+| Vaciar un nodo | 1 lectura fallida de 268; GKE creó un nodo nuevo |
+| Costo de la sesión completa (≈ 1 h de clúster) | ≈ 0.4 USD del crédito de prueba; 0 MXN reales |
+
+Detalle en [`docs/reporte-final.md`](docs/reporte-final.md).
 
 ## 1. Ejecutar en tu computadora (Docker Compose)
 
@@ -96,7 +110,7 @@ gcloud config set project TU_ID_DE_PROYECTO
 
 # 3.1 Infraestructura (≈ 10-15 min)
 cd infra/terraform
-cp terraform.tfvars.example terraform.tfvars    # edita project_id y team_developers
+cp terraform.tfvars.example terraform.tfvars    # edita project_id, team_developers y admin_cidrs (tu IPv4: curl -4 -s ifconfig.me)
 terraform init
 terraform apply
 cd ../..
@@ -114,7 +128,8 @@ Abre `http://EXTERNAL-IP` o `https://EXTERNAL-IP` (certificado autofirmado: el n
 
 ```bash
 # Terminal 1: carga (8 min). Los umbrales son los SLOs de docs/slo.md.
-docker run --rm -i -e BASE_URL=http://EXTERNAL-IP grafana/k6 run - < loadtest/blog.js
+# Las mediciones del reporte usaron PEAK_VUS=120 (por defecto: 60).
+docker run --rm -i -e BASE_URL=http://EXTERNAL-IP -e PEAK_VUS=120 grafana/k6 run - < loadtest/blog.js
 
 # Terminal 2: ver el autoescalado mientras corre la carga
 kubectl -n blog get hpa -w
@@ -129,7 +144,7 @@ kubectl -n blog get hpa -w
 ### Apagar para no gastar crédito
 
 ```bash
-kubectl delete namespace blog observability     # libera el balanceador
+kubectl delete namespace blog observability cnpg-system   # libera el balanceador y los discos
 cd infra/terraform && terraform destroy
 ```
 

@@ -1,8 +1,7 @@
 # Guía: revisar la cuenta de Google Cloud, el crédito y la alerta de presupuesto
 
-> **Estado del equipo al 1 de diciembre de 2026** (Práctica 1): la cuenta de `vec70rr` tiene
-> la prueba gratuita activa con 5 344 MXN (≈ 300 USD) sin usar, **vence el 25 de enero de
-> 2027**, y su alerta de presupuesto está configurada. El proyecto se despliega en esa cuenta;
+> **Estado del equipo** (Práctica 1): la cuenta de `vec70rr` tiene la prueba gratuita activa
+> con 5 344 MXN (≈ 300 USD) y su alerta de presupuesto está configurada. El proyecto se despliega en esa cuenta;
 > los otros dos integrantes entran con permisos mínimos (`team_developers` en Terraform) y
 > deben configurar la alerta de presupuesto en su propia cuenta con esta guía.
 
@@ -14,8 +13,7 @@ de tener crédito:
 | Prueba gratuita (Free Trial) | 300 USD | Al activar la cuenta en <https://cloud.google.com/free> con una tarjeta (solo verifica identidad) | 90 días desde la activación |
 | Crédito educativo | Variable | Cupón que el profesor solicita a Google y reparte; se canjea con el correo institucional | Según el cupón |
 
-Si la prueba se activó al inicio del semestre (31 de agosto), **venció hacia el 29 de
-noviembre**. Por eso lo primero es revisar el estado real.
+Si la prueba se activó al inicio del semestre, **pudo haber vencido ya**. Por eso lo primero es revisar el estado real.
 
 ## 1. ¿Tengo crédito y cuánto?
 

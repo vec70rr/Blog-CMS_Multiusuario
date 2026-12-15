@@ -5,8 +5,7 @@ Entrega oficial: martes 29 de septiembre de 2026. Ventana de todos los SLOs: **3
 
 ## 0. De dónde sale el techo: disponibilidad compuesta
 
-Compromisos tomados de los SLA oficiales vigentes de Google Cloud, consultados el 14 de
-diciembre de 2026. El análisis completo, con capturas, está en la
+Compromisos tomados de los SLA oficiales vigentes de Google Cloud. El análisis completo, con capturas, está en la
 [Práctica 2](../practicas/P02/README.md); el diagrama, en
 [arquitectura/dependencias.md](arquitectura/dependencias.md).
 
@@ -55,9 +54,10 @@ gastan disponibilidad. Por eso los objetivos quedan **por debajo** del 99.88 %.
 - **Presupuesto de error:** 0.5 % × 43 200 min = **216 min** por ventana.
 - **Alertas:** aviso al consumir 50 % (108 min); crítica al 100 % (216 min). En Prometheus:
   `DisponibilidadBajoSLO` (disponibilidad de 5 min < 99.5 % durante 5 min).
-- **Verificación externa:** monitor sintético gratuito (UptimeRobot, cada 5 min) sobre
-  `GET http://IP/api/posts?limit=1`. Detecta lo que Prometheus no ve: caída del balanceador
-  o del clúster completo.
+- **Verificación externa:** prevista con un monitor sintético sobre
+  `GET http://IP/api/posts?limit=1` para detectar lo que Prometheus no ve (caída del
+  balanceador o del clúster completo). No se dejó activo; en las mediciones esa función la
+  cumplieron k6 y la sonda de failover, que corrieron desde fuera de Google Cloud.
 - **Política:** al agotarse el presupuesto se congelan los despliegues de funciones nuevas
   hasta recuperar el 25 %; solo se despliegan correcciones de confiabilidad. Decide el
   responsable del SLO.
@@ -97,7 +97,7 @@ gastan disponibilidad. Por eso los objetivos quedan **por debajo** del 99.88 %.
 
 | SLO | SLI (buenos ÷ válidos) | Punto de medición | Ventana | Objetivo | Presupuesto | Alertas 50 % / 100 % | Herramienta |
 |---|---|---|---|---|---|---|---|
-| Disponibilidad | sin 5xx ÷ peticiones a /api | Microservicios (Prometheus) + monitor externo | 30 d | 99.5 % | 216 min | 108 / 216 min | Prometheus, Grafana, UptimeRobot |
+| Disponibilidad | sin 5xx ÷ peticiones a /api | Microservicios (Prometheus) + sonda externa | 30 d | 99.5 % | 216 min | 108 / 216 min | Prometheus, Grafana, k6 |
 | Latencia p95 | < 500 ms ÷ peticiones a /api | Microservicios (Prometheus) | 30 d | 95 % | 5 % de peticiones | 2.5 % / 5 % | Prometheus, Grafana, k6 |
 | De dominio | POST /api/posts 201 ÷ (201 + 5xx) | posts-service | 30 d | 99 % | 1 % de publicaciones | 0.5 % / 1 % | Prometheus |
 
@@ -154,5 +154,17 @@ es el margen para detectar y corregir un problema antes de incumplirle al client
 
 ## Cumplimiento medido
 
-PENDIENTE: se llena con los datos reales de Prometheus, del monitor externo y de k6 después
-de desplegar (ver [reporte-final.md](reporte-final.md), sección 4).
+El sistema no estuvo encendido 30 días (el clúster se crea para probar y se destruye), así
+que la ventana de 30 d no se pudo medir completa. Lo que sí se midió en GKE, durante las dos
+pruebas de carga y los tres failover, con los mismos SLI:
+
+| SLO | Objetivo | Medido | ¿Cumple? | Fuente |
+|---|---|---|---|---|
+| Disponibilidad | 99.5 % | 99.99 % en ambas pruebas de carga (12 fallas de 81 438 y 12 de 102 902); 99.6 % y 99.6 % durante los failover de base y de nodo (1 falla en ~250 peticiones cada uno); 100 % al matar un pod | Sí | k6, sonda externa |
+| Latencia | 95 % < 500 ms | p95 = 202 ms (prueba 1) y 460 ms (prueba 2) | Sí | k6 |
+| Publicaciones | 99 % | 100 % en ambas pruebas; 1 publicación fallida de 88 durante el failover del primario | Sí | k6, sonda externa |
+
+Presupuesto de error: los 24 errores de las pruebas de carga equivalen al 0.01 % de las
+peticiones, el 2 % del presupuesto de 0.5 %. El evento que más presupuesto consumió fue el
+failover de la base (una escritura perdida en una ventana de ~3 s). Detalle y capturas en
+[fase3-4](fase3-4-particion-elasticidad-balanceo.md) y [fase7](fase7-microservicios.md).

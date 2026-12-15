@@ -1,10 +1,8 @@
 # Fase 1 · Modelo de servicio y de despliegue
 
-Entrega oficial: martes 29 de septiembre de 2026 (cierre del 1er parcial).
-
 Este documento resume la decisión entregada en el *Documento de Arquitectura Inicial
 (Fases 1 y 2)* y explica cómo y por qué cambió la arquitectura al llegar a las fases 3 a 7.
-Las cifras de costo vienen de la calculadora oficial consultada el 5 y 6 de noviembre de 2026
+Las cifras de costo vienen de la calculadora oficial consultada durante la Práctica 1
 ([Práctica 1](../practicas/P01/README.md), sección 3.3).
 
 ## 1. Decisión inicial (Fases 1 y 2)
@@ -40,7 +38,7 @@ flowchart LR
 | Variante | Costo en calculadora (USD/mes) | Con capa gratuita |
 |---|---|---|
 | Cloud Run + Cloud SQL + Cloud Storage + balanceador global | 31.30 | ≈ 29.76 |
-| **Sin balanceador (decisión del 6 de noviembre)** | **12.95** | **≈ 11.41** |
+| **Sin balanceador (decisión del equipo)** | **12.95** | **≈ 11.41** |
 
 El 91 % del costo original era fijo: la regla de reenvío del balanceador (18.25) y la
 instancia de Cloud SQL (10.18). La opción de Cloud SQL más barata con alta disponibilidad
@@ -51,7 +49,7 @@ y el equipo aceptó ese riesgo para la primera etapa.
 
 | Criterio | Google Cloud | Azure for Students |
 |---|---|---|
-| Crédito disponible | ≈ 300 USD (5 344 MXN), vence el 25/01/2027 | 100 USD, vence el 05/11/2027 |
+| Crédito disponible | ≈ 300 USD (5 344 MXN), vigencia de 90 días | 100 USD, vence el 05/11/2027 |
 | Región en México | Sí, tres zonas | Sí, pero con tamaños de VM bloqueados para la suscripción de estudiante |
 | Contenedores sin servidor | Cloud Run con capa gratuita mensual | Container Apps |
 | Kubernetes gestionado | GKE: cuota de 0.10 USD/h cubierta por un crédito mensual de 74.40 USD para un clúster zonal | AKS: plano de control gratis sin SLA |

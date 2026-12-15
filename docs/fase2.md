@@ -1,7 +1,5 @@
 # Fase 2 · SLA y SLOs del sistema
 
-Entrega oficial: martes 29 de septiembre de 2026 (cierre del 1er parcial).
-
 El entregable central de esta fase es **[slo.md](slo.md)**: los tres SLOs del Blog CMS con su
 SLI, ventana, objetivo, presupuesto de error, alertas y política.
 
