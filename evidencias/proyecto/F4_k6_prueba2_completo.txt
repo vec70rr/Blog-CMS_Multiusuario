@@ -1,0 +1,50 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: -
+        output: -
+     scenarios: (100.00%) 1 scenario, 120 max VUs, 8m30s max duration (incl. graceful stop):
+              * default: Up to 120 looping VUs for 8m0s over 4 stages (gracefulRampDown: 30s, gracefulStop: 30s)
+time="2026-12-15T17:20:58Z" level=warning msg="Request Failed" error="Get \"http://34.51.85.213/api/posts/4af5feb3-7f58-4dbf-997f-13af9a915e46\": dial tcp 34.51.85.213:80: connect: connection refused"
+time="2026-12-15T17:20:58Z" level=warning msg="Request Failed" error="Get \"http://34.51.85.213/api/posts?limit=10\": dial tcp 34.51.85.213:80: connect: connection refused"
+time="2026-12-15T17:20:58Z" level=warning msg="Request Failed" error="Get \"http://34.51.85.213/api/posts?limit=10\": dial tcp 34.51.85.213:80: connect: connection refused"
+time="2026-12-15T17:20:58Z" level=warning msg="Request Failed" error="Get \"http://34.51.85.213/api/posts?limit=10\": dial tcp 34.51.85.213:80: connect: connection refused"
+time="2026-12-15T17:20:58Z" level=warning msg="Request Failed" error="Get \"http://34.51.85.213/api/posts?limit=10\": dial tcp 34.51.85.213:80: connect: connection refused"
+time="2026-12-15T17:20:58Z" level=warning msg="Request Failed" error="Get \"http://34.51.85.213/api/posts?limit=10\": dial tcp 34.51.85.213:80: connect: connection refused"
+time="2026-12-15T17:20:58Z" level=warning msg="Request Failed" error="Get \"http://34.51.85.213/api/posts?limit=10\": dial tcp 34.51.85.213:80: connect: connection refused"
+default ↓ [ 100% ] 001/120 VUs  8m0s
+  █ THRESHOLDS 
+    checks{tipo:publicar}
+    ✓ 'rate>0.99' rate=100.00%
+    http_req_duration
+    ✓ 'p(95)<500' p(95)=460.31ms
+    http_req_failed
+    ✓ 'rate<0.005' rate=0.01%
+  █ TOTAL RESULTS 
+    checks_total.......: 102902 213.738723/s
+    checks_succeeded...: 99.98% 102890 out of 102902
+    checks_failed......: 0.01%  12 out of 102902
+    ✓ registro 201
+    ✓ login 200
+    ✗ lista 200
+      ↳  99% — ✓ 46759 / ✗ 8
+    ✗ detalle 200
+      ↳  99% — ✓ 46755 / ✗ 4
+    ✓ publicar 201
+    HTTP
+    http_req_duration..............: avg=133.97ms min=0s       med=66.54ms  p(90)=325.98ms p(95)=460.31ms max=4.41s
+      { expected_response:true }...: avg=133.99ms min=11.55ms  med=66.56ms  p(90)=326.05ms p(95)=460.32ms max=4.41s
+    http_req_failed................: 0.01%  12 out of 102902
+    http_reqs......................: 102902 213.738723/s
+    EXECUTION
+    iteration_duration.............: avg=795.2ms  min=263.86ms med=738.99ms p(90)=1.19s    p(95)=1.39s    max=5.48s
+    iterations.....................: 46767  97.140181/s
+    vus............................: 1      min=1            max=120
+    vus_max........................: 120    min=120          max=120
+    NETWORK
+    data_received..................: 416 MB 865 kB/s
+    data_sent......................: 16 MB  34 kB/s
+default ✓ [ 100% ] 000/120 VUs  8m0s

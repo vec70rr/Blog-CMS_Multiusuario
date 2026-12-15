@@ -1,0 +1,24 @@
+$ kubectl -n blog get networkpolicy
+NAME                    POD-SELECTOR              AGE
+backend-from-gateway    tier=backend              10m
+db-from-backend         cnpg.io/cluster=blog-db   10m
+default-deny-ingress    <none>                    10m
+gateway-from-anywhere   app=gateway               10m
+
+$ kubectl -n blog exec deploy/gateway -- nc -zv -w 3 posts 8000   # gateway -> posts: PERMITIDO
+posts (10.30.4.214:8000) open
+
+$ kubectl -n blog exec deploy/gateway -- nc -zv -w 3 blog-db-rw 5432   # gateway -> base de datos: DEBE FALLAR
+nc: blog-db-rw (10.30.8.177:5432): Operation timed out
+command terminated with exit code 1
+
+$ kubectl -n blog run intruso --rm -i --restart=Never --image=busybox:1.36 -- nc -zv -w 3 posts 8000   # pod ajeno -> posts: DEBE FALLAR
+pod "intruso" deleted from blog namespace
+Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "intruso" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "intruso" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "intruso" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "intruso" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+nc: posts (10.30.4.214:8000): Connection timed out
+pod blog/intruso terminated (Error)
+
+$ kubectl -n blog exec deploy/posts -- python -c "import socket; socket.create_connection((\"blog-db-rw\",5432),3); print(\"posts -> blog-db-rw:5432 abierto (PERMITIDO)\")"
+posts -> blog-db-rw:5432 abierto (PERMITIDO)

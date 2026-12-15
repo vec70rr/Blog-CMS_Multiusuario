@@ -1,6 +1,6 @@
 # Fase 6 · Servicio web / API REST
 
-Checkpoint oficial: martes 24 de noviembre de 2026. Requisito: API REST documentada con
+Requisito: API REST documentada con
 OpenAPI y desplegada en contenedor.
 
 ## 1. Diseño
@@ -73,7 +73,7 @@ curl -s "$BASE/api/posts?limit=5"
 ## 5. Pruebas realizadas
 
 Las tres API se probaron de extremo a extremo con el cliente de pruebas de FastAPI contra un
-PostgreSQL 16 real y un emulador de Cloud Storage (12 de diciembre de 2026):
+PostgreSQL 16 real y un emulador de Cloud Storage:
 
 | Servicio | Casos comprobados | Resultado |
 |---|---|---|
@@ -81,6 +81,14 @@ PostgreSQL 16 real y un emulador de Cloud Storage (12 de diciembre de 2026):
 | posts | crear, listar, filtrar por autor, editar y borrar con permisos (403), comentarios, 404, estadísticas de particiones, lectura con la réplica caída | Pasa |
 | media | subir, tipo no permitido (415), tamaño excedido (413), descargar, borrar con permisos (403), 404, métricas | Pasa |
 
-PENDIENTE: las imágenes Docker y el despliegue en GKE todavía no se han construido ni
-ejecutado (la máquina de trabajo no tiene Docker). Capturas a agregar: Swagger UI de los
-tres servicios funcionando en la IP pública (`evidencias/F6_swagger_*.png`).
+**En contenedores.** Con `docker compose up --build` se construyeron las cuatro imágenes y se
+recorrió el flujo completo (registro, login, subir imagen, publicar con portada, comentar,
+descargar la imagen, `/api/posts/stats` y Swagger de los tres servicios): todo respondió
+con el código esperado. Después se repitió en Kubernetes local (kind, 3 nodos) con réplica de
+PostgreSQL, HPA y PDB, sin cambios en los manifiestos.
+
+**En GKE.** `scripts/gke-deploy.sh` construyó y subió las imágenes a Artifact Registry y las
+desplegó al primer intento. La API respondió en la IP pública del balanceador; Swagger UI de
+los tres servicios: `evidencias/proyecto/F6_swagger_auth.png`, `F6_swagger_posts.png`,
+`F6_swagger_media.png`; imágenes publicadas: `F6_artifact_registry.png`. El flujo desde el
+navegador (publicación con portada y comentario) está en `F7_blog_*.png`.

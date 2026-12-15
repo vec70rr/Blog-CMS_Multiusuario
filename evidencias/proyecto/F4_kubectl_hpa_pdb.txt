@@ -1,0 +1,24 @@
+$ kubectl -n blog get hpa
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+auth      Deployment/auth      cpu: 3%/60%   2         5         2          9m58s
+gateway   Deployment/gateway   cpu: 0%/60%   2         4         2          9m58s
+media     Deployment/media     cpu: 2%/60%   2         4         2          9m58s
+posts     Deployment/posts     cpu: 3%/60%   2         6         2          9m58s
+
+$ kubectl -n blog get pdb
+NAME              MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+auth              1               N/A               1                     9m59s
+blog-db-primary   1               N/A               0                     9m57s
+gateway           1               N/A               1                     9m58s
+media             1               N/A               1                     9m58s
+posts             1               N/A               1                     9m58s
+
+$ gcloud container node-pools describe main --cluster blog-gke --zone northamerica-south1-a --format="yaml(autoscaling,locations)"
+autoscaling:
+  enabled: true
+  locationPolicy: BALANCED
+  maxNodeCount: 2
+  minNodeCount: 1
+locations:
+- northamerica-south1-a
+- northamerica-south1-b

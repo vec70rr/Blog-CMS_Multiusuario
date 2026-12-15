@@ -1,0 +1,89 @@
+$ kubectl -n blog get pods -o wide   # antes
+NAME                       READY   STATUS    RESTARTS      AGE     IP           NODE                              NOMINATED NODE   READINESS GATES
+auth-6b97c55ff8-6l5nj      1/1     Running   0             5m29s   10.20.1.27   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+auth-6b97c55ff8-dwk9t      1/1     Running   0             5m29s   10.20.2.4    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+auth-6b97c55ff8-m5hbz      1/1     Running   0             5m37s   10.20.0.18   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+auth-6b97c55ff8-nzbhw      1/1     Running   0             5m29s   10.20.0.21   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+auth-6b97c55ff8-p22wx      1/1     Running   0             5m31s   10.20.0.19   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+auth-6b97c55ff8-ppjtg      1/1     Running   0             5m29s   10.20.1.28   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+blog-db-1                  1/1     Running   0             101s    10.20.0.27   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+blog-db-2                  1/1     Running   0             24m     10.20.1.22   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+gateway-587f99d765-55bsj   1/1     Running   0             4m44s   10.20.0.23   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+gateway-587f99d765-qxj5b   1/1     Running   0             4m44s   10.20.0.24   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+gateway-587f99d765-s7vc8   1/1     Running   0             26m     10.20.0.6    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+gateway-587f99d765-vdw4s   1/1     Running   0             26m     10.20.1.19   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+media-7565bcb769-g8rxt     1/1     Running   0             26m     10.20.0.7    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+media-7565bcb769-r7zpl     1/1     Running   0             26m     10.20.1.20   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-67g4h     1/1     Running   0             2m56s   10.20.1.29   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-ghmdt     1/1     Running   0             3m53s   10.20.2.6    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-kmkl7     1/1     Running   0             3m59s   10.20.0.25   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-pcbnd     1/1     Running   1 (23m ago)   26m     10.20.0.8    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-s2zns     1/1     Running   0             3m59s   10.20.2.5    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-swgqk     1/1     Running   0             3m53s   10.20.2.7    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+
+$ kubectl drain gke-blog-gke-main-dae11425-jt8g --ignore-daemonsets --delete-emptydir-data   # t≈10 s de la sonda
+node/gke-blog-gke-main-dae11425-jt8g cordoned
+pod/prometheus-768d9fd8d6-6m7dn evicted
+pod/gateway-587f99d765-s7vc8 evicted
+I1215 11:15:30.931277   68378 request.go:752] "Waited before sending request" delay="1.086292727s" reason="client-side throttling, not priority and fairness" verb="GET" URL="https://34.51.67.225/api/v1/namespaces/blog/pods/blog-db-1"
+pod/grafana-7d9795dff8-qdtf2 evicted
+pod/auth-6b97c55ff8-p22wx evicted
+pod/gateway-587f99d765-55bsj evicted
+pod/auth-6b97c55ff8-m5hbz evicted
+pod/blog-db-1 evicted
+pod/gateway-587f99d765-qxj5b evicted
+pod/posts-5b8f9b8bcc-kmkl7 evicted
+pod/auth-6b97c55ff8-nzbhw evicted
+pod/posts-5b8f9b8bcc-pcbnd evicted
+pod/media-7565bcb769-g8rxt evicted
+pod/cnpg-cloudnative-pg-75bd45ff9c-bw52p evicted
+pod/konnectivity-agent-5f96d79d99-wz2vx evicted
+node/gke-blog-gke-main-dae11425-jt8g drained
+Drain terminado a los 34.2 s
+
+$ kubectl get nodes
+NAME                              STATUS                     ROLES    AGE    VERSION
+gke-blog-gke-main-86a41e45-mg47   Ready                      <none>   28m    v1.36.6-gke.1146000
+gke-blog-gke-main-86a41e45-sm2m   Ready                      <none>   5m8s   v1.36.6-gke.1146000
+gke-blog-gke-main-dae11425-jt8g   Ready,SchedulingDisabled   <none>   28m    v1.36.6-gke.1146000
+
+$ kubectl -n blog get pods -o wide   # después: nada corre en el nodo vaciado
+NAME                       READY   STATUS    RESTARTS   AGE     IP           NODE                              NOMINATED NODE   READINESS GATES
+auth-6b97c55ff8-6l5nj      1/1     Running   0          6m4s    10.20.1.27   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+auth-6b97c55ff8-dwk9t      1/1     Running   0          6m4s    10.20.2.4    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+auth-6b97c55ff8-hgxcn      0/1     Pending   0          33s     <none>       <none>                            <none>           <none>
+auth-6b97c55ff8-ppjtg      1/1     Running   0          6m4s    10.20.1.28   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+auth-6b97c55ff8-sjmld      1/1     Running   0          33s     10.20.2.13   gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+auth-6b97c55ff8-wbhkq      1/1     Running   0          34s     10.20.2.10   gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+blog-db-1                  0/1     Pending   0          19s     <none>       <none>                            <none>           <none>
+blog-db-2                  1/1     Running   0          25m     10.20.1.22   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+gateway-587f99d765-fqsbr   0/1     Pending   0          32s     <none>       <none>                            <none>           <none>
+gateway-587f99d765-kxhjw   1/1     Running   0          33s     10.20.2.15   gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+gateway-587f99d765-vdw4s   1/1     Running   0          27m     10.20.1.19   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+gateway-587f99d765-zznb6   1/1     Running   0          34s     10.20.2.12   gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+media-7565bcb769-r7zpl     1/1     Running   0          27m     10.20.1.20   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+media-7565bcb769-vlmmw     1/1     Running   0          33s     10.20.2.14   gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-67g4h     1/1     Running   0          3m31s   10.20.1.29   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-9bnrd     1/1     Running   0          34s     10.20.1.30   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-d9knr     1/1     Running   0          32s     10.20.2.16   gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-ghmdt     1/1     Running   0          4m28s   10.20.2.6    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-s2zns     1/1     Running   0          4m34s   10.20.2.5    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-swgqk     1/1     Running   0          4m28s   10.20.2.7    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+
+$ kubectl get nodes   # recuperación: el autoescalador agregó un nodo para los pods pendientes
+NAME                              STATUS                     ROLES    AGE     VERSION               ZONE
+gke-blog-gke-main-86a41e45-mg47   Ready                      <none>   31m     v1.36.6-gke.1146000   northamerica-south1-b
+gke-blog-gke-main-86a41e45-sm2m   Ready                      <none>   8m23s   v1.36.6-gke.1146000   northamerica-south1-b
+gke-blog-gke-main-dae11425-jkzp   Ready                      <none>   2m34s   v1.36.6-gke.1146000   northamerica-south1-a
+gke-blog-gke-main-dae11425-jt8g   Ready,SchedulingDisabled   <none>   31m     v1.36.6-gke.1146000   northamerica-south1-a
+
+$ kubectl -n blog get pods --field-selector=status.phase!=Running
+No resources found in blog namespace.
+
+$ kubectl -n blog get cluster blog-db
+NAME      AGE   INSTANCES   READY   STATUS                     PRIMARY
+blog-db   30m   2           2       Cluster in healthy state   blog-db-2
+MOTIVO             MENSAJE
+TriggeredScaleUp   Pod triggered scale-up: [{https://www.googleapis.com/compute/v1/projects/blog-cms-7cv1-vec70rr/zones/northamerica-south1-b/instanceGroups/gke-blog-gke-main-86a41e45-grp 1->2 (max: 2)}]
+TriggeredScaleUp   Pod triggered scale-up: [{https://www.googleapis.com/compute/v1/projects/blog-cms-7cv1-vec70rr/zones/northamerica-south1-a/instanceGroups/gke-blog-gke-main-dae11425-grp 1->2 (max: 2)}]
+TriggeredScaleUp   Pod triggered scale-up: [{https://www.googleapis.com/compute/v1/projects/blog-cms-7cv1-vec70rr/zones/northamerica-south1-b/instanceGroups/gke-blog-gke-main-86a41e45-grp 1->2 (max: 2)}]

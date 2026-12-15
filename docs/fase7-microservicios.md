@@ -1,6 +1,6 @@
 # Fase 7 · Sistema en microservicios sobre Kubernetes con observabilidad
 
-Demo oficial: martes 8 de diciembre de 2026. Rúbrica: sistema funcionando en Kubernetes con
+Rúbrica: sistema funcionando en Kubernetes con
 observabilidad (25 puntos) y escalabilidad/resiliencia demostradas en vivo (15 puntos).
 
 ## 1. Arquitectura final
@@ -13,7 +13,7 @@ flowchart TB
       subgraph GKE["Clúster GKE blog-gke · nodos privados en 2 zonas · autoescalado 2–4"]
         subgraph NSB["namespace blog"]
           GW["gateway ×2–4<br/>nginx + frontend"]
-          AUTH["auth ×2–5"]
+          AUTH["auth ×2–8"]
           POSTS["posts ×2–6"]
           MEDIA["media ×2–4"]
           PG1[("PostgreSQL primario")]
@@ -96,7 +96,15 @@ señales doradas:
 **Registros.** Los contenedores escriben a la salida estándar; en GKE llegan a Cloud Logging
 (`kubectl -n blog logs deploy/posts` o *Logs Explorer*).
 
-**Monitor externo.** UptimeRobot cada 5 minutos sobre la IP pública (primer SLI real).
+**Monitor externo.** No se implementó: la verificación desde fuera del clúster se hizo con k6
+y con la sonda de failover, ambas lanzadas desde fuera de Google Cloud contra la IP pública.
+
+**Lo observado.** Prometheus raspó las 13 réplicas de los servicios (`job="blog"`); en las
+gráficas se ven el tráfico subir hasta ~300 peticiones/s en posts, el p95 de auth saturarse en
+la prueba 1 y bajar tras el ajuste, y las réplicas vivas pasar de 2 a 5–6 por servicio
+(`evidencias/proyecto/F7_prometheus_*.png`). Hallazgo: Prometheus no tiene volumen
+persistente; al vaciar su nodo se reprogramó y **perdió el historial** anterior. Mejora:
+montarle un PVC o enviar las métricas a Google Cloud Managed Service for Prometheus.
 
 ```bash
 kubectl -n observability port-forward svc/grafana 3000:3000       # http://localhost:3000 (usuario admin)
@@ -116,14 +124,20 @@ kubectl -n observability port-forward svc/prometheus 9090:9090    # http://local
 
 ### Resultados medidos
 
-PENDIENTE: llenar durante el ensayo de la demo (ver [guion-demo.md](guion-demo.md)).
+Medición en GKE: mientras se provocaba cada falla, una sonda externa hacía una lectura
+(`GET /api/posts`) cada 0.5 s y una escritura (`POST /api/posts`) cada 1 s con tiempo de
+espera de 3 s. La salida de la sonda, línea por línea, está en `F7_failover_*_sonda.txt`.
 
-| Prueba | Tiempo de recuperación | Peticiones fallidas | Evidencia |
+| Prueba | Tiempo de recuperación | Peticiones fallidas | Evidencia (`evidencias/proyecto/`) |
 |---|---|---|---|
-| Eliminar un pod de posts | PENDIENTE | PENDIENTE | `evidencias/F7_pod.png` |
-| Eliminar el primario de PostgreSQL | PENDIENTE | PENDIENTE | `evidencias/F7_db.png` |
-| Vaciar un nodo | PENDIENTE | PENDIENTE | `evidencias/F7_nodo.png` |
-| Prueba de carga con autoescalado | PENDIENTE | PENDIENTE | `evidencias/F7_k6.png` |
+| Eliminar un pod de posts | Réplica nueva lista en 9.4 s | **0 de 179** | `F7_failover_pod.png` |
+| Eliminar el primario de PostgreSQL | Réplica promovida a primario en 2.6 s; la instancia anterior volvió como réplica a los 23.6 s | **1 escritura de 88** (ventana de ~3 s); 0 lecturas de 157 | `F7_failover_db.png` |
+| Vaciar un nodo (`kubectl drain`) | Drain en 34 s; pods pendientes hasta que el autoescalador creó un nodo nuevo en la misma zona (~2.5 min en total) | **1 lectura de 148**; 0 escrituras de 120 | `F7_failover_nodo.png` |
+| Prueba de carga con autoescalado | HPA de 2 a 5–8 réplicas; nodos de 2 a 4 tras el ajuste de auth | 12 de 81 438 y 12 de 102 902 (0.01 %) | `F4_k6_prueba1.png`, `F4_k6_prueba2.png` |
+
+Los resultados coinciden con el impacto esperado de la tabla anterior: la falla de un pod es
+invisible para el usuario, el failover de la base solo afecta a las escrituras unos segundos
+y la pérdida de un nodo se absorbe con las réplicas repartidas en dos zonas y los PDB.
 
 ## 6. Reproducibilidad
 

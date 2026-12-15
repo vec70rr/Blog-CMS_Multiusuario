@@ -1,0 +1,41 @@
+$ kubectl -n blog get hpa
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auth      Deployment/auth      cpu: 308%/60%   2         5         5          16m
+gateway   Deployment/gateway   cpu: 55%/60%    2         4         4          16m
+media     Deployment/media     cpu: 2%/60%     2         4         2          16m
+posts     Deployment/posts     cpu: 142%/60%   2         6         6          16m
+
+$ kubectl get nodes -L topology.kubernetes.io/zone
+NAME                              STATUS   ROLES    AGE   VERSION               ZONE
+gke-blog-gke-main-86a41e45-mg47   Ready    <none>   18m   v1.36.6-gke.1146000   northamerica-south1-b
+gke-blog-gke-main-dae11425-jt8g   Ready    <none>   18m   v1.36.6-gke.1146000   northamerica-south1-a
+
+$ kubectl top nodes
+NAME                              CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+gke-blog-gke-main-86a41e45-mg47   1811m        93%      2896Mi          48%         
+gke-blog-gke-main-dae11425-jt8g   1999m        103%     2439Mi          40%
+
+$ kubectl -n blog get pods -o wide --sort-by=.metadata.labels.app
+NAME                       READY   STATUS    RESTARTS      AGE     IP           NODE                              NOMINATED NODE   READINESS GATES
+blog-db-2                  1/1     Running   0             15m     10.20.1.22   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+blog-db-1                  1/1     Running   0             16m     10.20.0.11   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+auth-7d4f7496f9-267s2      1/1     Running   1 (14m ago)   16m     10.20.0.5    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+auth-7d4f7496f9-hh2mm      1/1     Running   1 (14m ago)   16m     10.20.1.18   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+auth-7d4f7496f9-ktd7t      1/1     Running   0             2m51s   10.20.1.24   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+auth-7d4f7496f9-rjtms      1/1     Running   0             3m16s   10.20.0.13   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+auth-7d4f7496f9-rzsmb      1/1     Running   0             2m51s   10.20.0.15   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+gateway-587f99d765-s7vc8   1/1     Running   0             16m     10.20.0.6    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+gateway-587f99d765-mv6pm   1/1     Running   0             2m31s   10.20.0.17   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+gateway-587f99d765-t4pgm   1/1     Running   0             2m1s    10.20.1.26   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+gateway-587f99d765-vdw4s   1/1     Running   0             16m     10.20.1.19   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+media-7565bcb769-g8rxt     1/1     Running   0             16m     10.20.0.7    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+media-7565bcb769-r7zpl     1/1     Running   0             16m     10.20.1.20   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-4vc4f     1/1     Running   1 (14m ago)   16m     10.20.1.21   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-8g6jf     1/1     Running   0             3m1s    10.20.1.23   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-gg8b5     1/1     Running   0             3m6s    10.20.0.14   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-pcbnd     1/1     Running   1 (14m ago)   16m     10.20.0.8    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-qcqhn     1/1     Running   0             2m46s   10.20.0.16   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-tblxz     1/1     Running   0             2m34s   10.20.1.25   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+
+$ kubectl -n blog get events --field-selector reason=TriggeredScaleUp,reason=SuccessfulRescale --sort-by=.lastTimestamp | tail -12
+No resources found in blog namespace.

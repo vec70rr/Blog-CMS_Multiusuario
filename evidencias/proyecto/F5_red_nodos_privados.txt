@@ -1,0 +1,31 @@
+$ gcloud compute networks list
+NAME      SUBNET_MODE  BGP_ROUTING_MODE  IPV4_RANGE  GATEWAY_IPV4  INTERNAL_IPV6_RANGE
+blog-vpc  CUSTOM       REGIONAL
+
+$ gcloud compute instances list --format="table(name,zone.basename(),networkInterfaces[0].networkIP,networkInterfaces[0].accessConfigs[0].natIP:label=IP_PUBLICA)"
+NAME                             ZONE                   NETWORK_IP  IP_PUBLICA
+gke-blog-gke-main-86a41e45-mg47  northamerica-south1-b  10.10.0.5
+gke-blog-gke-main-dae11425-jt8g  northamerica-south1-a  10.10.0.4
+
+$ gcloud container clusters describe blog-gke --zone northamerica-south1-a --format="yaml(privateClusterConfig.enablePrivateNodes,masterAuthorizedNetworksConfig.enabled,networkConfig.datapathProvider,workloadIdentityConfig)"
+masterAuthorizedNetworksConfig:
+  enabled: true
+networkConfig:
+  datapathProvider: ADVANCED_DATAPATH
+privateClusterConfig:
+  enablePrivateNodes: true
+workloadIdentityConfig:
+  workloadPool: blog-cms-7cv1-vec70rr.svc.id.goog
+
+$ gcloud compute routers nats list --router blog-router --region northamerica-south1 --format="table(name,natIpAllocateOption,sourceSubnetworkIpRangesToNat)"
+NAME      NAT_IP_ALLOCATE_OPTION  SOURCE_SUBNETWORK_IP_RANGES_TO_NAT
+blog-nat  AUTO_ONLY               ALL_SUBNETWORKS_ALL_IP_RANGES
+
+$ gcloud compute firewall-rules list --format="table(name,network.basename(),direction,sourceRanges.list(),allowed[].map().firewall_rule().list())"
+NAME                                          NETWORK   DIRECTION  SOURCE_RANGES                                                 ALLOW
+blog-master-to-webhooks                       blog-vpc  INGRESS    172.16.0.0/28                                                 tcp:9443
+gke-blog-gke-81484a54-all                     blog-vpc  INGRESS    10.20.0.0/16                                                  udp,icmp,esp,ah,sctp,tcp
+gke-blog-gke-81484a54-vms                     blog-vpc  INGRESS    10.10.0.0/20                                                  udp:1-65535,icmp,tcp:1-65535
+k8s-4b800d7b0cfef0a4-node-http-hc             blog-vpc  INGRESS    130.211.0.0/22,35.191.0.0/16,209.85.152.0/22,209.85.204.0/22  tcp:10256
+k8s-fw-aa2b357bf2917460da6ed734a002ebda       blog-vpc  INGRESS    0.0.0.0/0                                                     tcp:80,tcp:443
+k8s-fw-aa2b357bf2917460da6ed734a002ebda-deny  blog-vpc  INGRESS    0.0.0.0/0

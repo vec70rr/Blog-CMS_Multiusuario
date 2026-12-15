@@ -1,6 +1,6 @@
 # Exposición final (12 minutos + preguntas individuales)
 
-Fecha oficial: jueves 10 de diciembre de 2026. Vale 10 puntos y las preguntas individuales
+Vale 10 puntos y las preguntas individuales
 pueden ajustar la calificación de cada integrante: los tres deben poder responder de todo,
 no solo de su parte.
 

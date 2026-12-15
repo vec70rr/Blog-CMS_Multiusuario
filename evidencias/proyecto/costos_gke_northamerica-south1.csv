@@ -1,0 +1,15 @@
+recurso,sku_oficial,precio_usd,unidad,cantidad_mes,costo_usd_mes,nota
+Nodos GKE e2-standard-2 (vCPU),E2 Instance Core running in Mexico,0.02377463,vCPU-hora,2920,69.42,2 nodos x 2 vCPU x 730 h
+Nodos GKE e2-standard-2 (RAM),E2 Instance Ram running in Mexico,0.003186648,GiB-hora,11680,37.22,2 nodos x 8 GiB x 730 h
+Cuota de gestión GKE (clúster zonal),Zonal Kubernetes Clusters,0.1,hora,730,0.00,la cubre el crédito mensual de 74.40 USD de la capa gratuita de GKE
+Discos de nodos (pd-standard),Storage PD Capacity in Mexico,0.0436,GiB-mes,30,1.31,2 x 30 GiB; primeros 30 GiB sin costo según el SKU
+Discos de PostgreSQL (pd-balanced),Balanced PD Capacity in Mexico,0.109,GiB-mes,10,1.09,2 PVC x 5 GiB
+Balanceador (regla de reenvío),Cloud Load Balancer Forwarding Rule Minimum for Mexico,0.02725,hora,730,19.89,Service tipo LoadBalancer
+IP externas (balanceador y NAT),External IP Charge on a Standard VM,0.005,IP-hora,1460,7.30,aproximación: 2 IP en uso
+Cloud NAT (tiempo activo),Networking Cloud Nat Gateway Uptime,0.0014,VM-hora,1460,2.04,2 VM detrás del NAT
+Cloud NAT (datos procesados),Networking Cloud Nat Data Processing,0.045,GiB,2,0.09,descarga de imágenes y paquetes
+Cloud Storage (imágenes),Standard Storage Mexico,0.026,GiB-mes,5,0.13,
+Artifact Registry,Artifact Registry Storage,0.1,GiB-mes,0.5,0.05,0.5 GiB gratis; ~1 GiB de imágenes
+Secret Manager,Secret version replica storage,0.0,versión-mes,1,0.00,6 versiones gratis
+Salida a internet,Network Internet Data Transfer Out from Mexico to Americas,0.12,GiB,10,1.20,
+"TOTAL (2 nodos, 24/7)",,,,,139.75,

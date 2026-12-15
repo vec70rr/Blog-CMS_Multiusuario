@@ -1,0 +1,160 @@
+== 11:19:32 nodos=4
+auth cpu: 1%/60% 2 replicas=4
+gateway cpu: 0%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 3%/60% 2 replicas=4
+== 11:19:48 nodos=4
+auth cpu: 1%/60% 2 replicas=4
+gateway cpu: 0%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 3%/60% 2 replicas=4
+== 11:20:03 nodos=4
+auth cpu: 1%/60% 2 replicas=4
+gateway cpu: 0%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 3%/60% 2 replicas=4
+== 11:20:19 nodos=4
+auth cpu: 8%/60% 2 replicas=4
+gateway cpu: 1%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 17%/60% 2 replicas=4
+== 11:20:34 nodos=4
+auth cpu: 18%/60% 2 replicas=4
+gateway cpu: 1%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 17%/60% 2 replicas=4
+== 11:20:50 nodos=4
+auth cpu: 12%/60% 2 replicas=4
+gateway cpu: 1%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 30%/60% 2 replicas=4
+== 11:21:05 nodos=4
+auth cpu: 38%/60% 2 replicas=3
+gateway cpu: 1%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 30%/60% 2 replicas=3
+== 11:21:20 nodos=4
+auth cpu: 66%/60% 2 replicas=3
+gateway cpu: 44%/60% 2 replicas=2
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 104%/60% 2 replicas=3
+== 11:21:36 nodos=4
+auth cpu: 110%/60% 2 replicas=6
+gateway cpu: 44%/60% 2 replicas=2
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 104%/60% 2 replicas=6
+== 11:21:51 nodos=4
+auth cpu: 110%/60% 2 replicas=6
+gateway cpu: 68%/60% 2 replicas=3
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 104%/60% 2 replicas=6
+== 11:22:07 nodos=4
+auth cpu: 109%/60% 2 replicas=8
+gateway cpu: 68%/60% 2 replicas=3
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 108%/60% 2 replicas=6
+== 11:22:22 nodos=4
+auth cpu: 108%/60% 2 replicas=8
+gateway cpu: 68%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 113%/60% 2 replicas=6
+== 11:22:38 nodos=4
+auth cpu: 78%/60% 2 replicas=8
+gateway cpu: 68%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 122%/60% 2 replicas=6
+== 11:22:53 nodos=4
+auth cpu: 95%/60% 2 replicas=8
+gateway cpu: 67%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 133%/60% 2 replicas=6
+== 11:23:09 nodos=4
+auth cpu: 96%/60% 2 replicas=8
+gateway cpu: 67%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 167%/60% 2 replicas=6
+== 11:23:24 nodos=4
+auth cpu: 108%/60% 2 replicas=8
+gateway cpu: 67%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 167%/60% 2 replicas=6
+== 11:23:40 nodos=4
+auth cpu: 91%/60% 2 replicas=8
+gateway cpu: 75%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 167%/60% 2 replicas=6
+== 11:23:55 nodos=4
+auth cpu: 116%/60% 2 replicas=8
+gateway cpu: 73%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 172%/60% 2 replicas=6
+== 11:24:11 nodos=4
+auth cpu: 95%/60% 2 replicas=8
+gateway cpu: 73%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 172%/60% 2 replicas=6
+== 11:24:26 nodos=4
+auth cpu: 91%/60% 2 replicas=8
+gateway cpu: 73%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 170%/60% 2 replicas=6
+== 11:24:42 nodos=4
+auth cpu: 105%/60% 2 replicas=8
+gateway cpu: 73%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 170%/60% 2 replicas=6
+== 11:24:57 nodos=4
+auth cpu: 107%/60% 2 replicas=8
+gateway cpu: 72%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 174%/60% 2 replicas=6
+== 11:25:13 nodos=4
+auth cpu: 107%/60% 2 replicas=8
+gateway cpu: 72%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 174%/60% 2 replicas=6
+== 11:25:28 nodos=4
+auth cpu: 96%/60% 2 replicas=8
+gateway cpu: 72%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 174%/60% 2 replicas=6
+== 11:25:44 nodos=4
+auth cpu: 102%/60% 2 replicas=8
+gateway cpu: 66%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 164%/60% 2 replicas=6
+== 11:25:59 nodos=4
+auth cpu: 105%/60% 2 replicas=8
+gateway cpu: 69%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 164%/60% 2 replicas=6
+== 11:26:15 nodos=4
+auth cpu: 105%/60% 2 replicas=8
+gateway cpu: 69%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 164%/60% 2 replicas=6
+== 11:26:31 nodos=4
+auth cpu: 95%/60% 2 replicas=8
+gateway cpu: 69%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 177%/60% 2 replicas=6
+== 11:26:46 nodos=4
+auth cpu: 81%/60% 2 replicas=8
+gateway cpu: 69%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 166%/60% 2 replicas=6
+== 11:27:02 nodos=4
+auth cpu: 98%/60% 2 replicas=8
+gateway cpu: 63%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 154%/60% 2 replicas=6
+== 11:27:17 nodos=4
+auth cpu: 82%/60% 2 replicas=8
+gateway cpu: 63%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 126%/60% 2 replicas=6
+== 11:27:33 nodos=4
+auth cpu: 72%/60% 2 replicas=8
+gateway cpu: 63%/60% 2 replicas=4
+media cpu: 2%/60% 2 replicas=2
+posts cpu: 109%/60% 2 replicas=6

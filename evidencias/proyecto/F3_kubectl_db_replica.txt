@@ -1,0 +1,30 @@
+$ kubectl -n blog get cluster blog-db
+NAME      AGE     INSTANCES   READY   STATUS                     PRIMARY
+blog-db   9m58s   2           2       Cluster in healthy state   blog-db-1
+
+$ kubectl -n blog get pods -l cnpg.io/cluster=blog-db -L cnpg.io/instanceRole -o wide
+NAME        READY   STATUS    RESTARTS   AGE     IP           NODE                              NOMINATED NODE   READINESS GATES   INSTANCEROLE
+blog-db-1   1/1     Running   0          9m57s   10.20.0.11   gke-blog-gke-main-dae11425-jt8g   <none>           <none>            primary
+blog-db-2   1/1     Running   0          8m7s    10.20.1.22   gke-blog-gke-main-86a41e45-mg47   <none>           <none>            replica
+
+$ curl -s http://34.51.85.213/api/posts/stats | python3 -m json.tool
+{
+    "partitions": [
+        {
+            "partition": "posts.posts_p0",
+            "rows": 3
+        },
+        {
+            "partition": "posts.posts_p3",
+            "rows": 3
+        }
+    ],
+    "write_db": {
+        "in_recovery": false,
+        "server": "10.20.0.11"
+    },
+    "read_db": {
+        "in_recovery": true,
+        "server": "10.20.1.22"
+    }
+}

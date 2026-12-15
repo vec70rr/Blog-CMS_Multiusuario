@@ -1,0 +1,16 @@
+$ kubectl -n blog get cluster blog-db   # antes
+NAME      AGE   INSTANCES   READY   STATUS                     PRIMARY
+blog-db   24m   2           2       Cluster in healthy state   blog-db-1
+
+$ kubectl -n blog delete pod blog-db-1   # primario, t≈10 s de la sonda
+pod "blog-db-1" deleted from blog namespace
+Nuevo primario: blog-db-2 a los 2.6 s
+2 instancias listas otra vez (la anterior volvió como réplica) a los 23.6 s
+
+$ kubectl -n blog get cluster blog-db   # después
+NAME      AGE   INSTANCES   READY   STATUS                     PRIMARY
+blog-db   25m   2           2       Cluster in healthy state   blog-db-2
+
+NAME        READY   STATUS    RESTARTS   AGE   INSTANCEROLE
+blog-db-1   1/1     Running   0          22s   replica
+blog-db-2   1/1     Running   0          23m   primary

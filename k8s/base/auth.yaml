@@ -72,8 +72,10 @@ spec:
             httpGet: {path: /healthz, port: 8000}
             periodSeconds: 10
           resources:
-            requests: {cpu: 100m, memory: 128Mi}
-            limits: {cpu: 500m, memory: 256Mi}
+            # bcrypt consume ~0.25 s de CPU por inicio de sesión: un request realista hace que,
+            # al escalar, los pods nuevos no quepan y el autoescalador de GKE agregue nodos.
+            requests: {cpu: 250m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

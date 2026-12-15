@@ -1,0 +1,26 @@
+$ cat F7_failover_pod_kubectl.txt
+$ kubectl -n blog get pods -l app=posts -o wide   # antes
+NAME                     READY   STATUS    RESTARTS      AGE   IP           NODE                              NOMINATED NODE   READINESS GATES
+posts-5b8f9b8bcc-4vc4f   1/1     Running   1 (21m ago)   23m   10.20.1.21   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-ghmdt   1/1     Running   0             57s   10.20.2.6    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-kmkl7   1/1     Running   0             63s   10.20.0.25   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-pcbnd   1/1     Running   1 (21m ago)   23m   10.20.0.8    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-s2zns   1/1     Running   0             63s   10.20.2.5    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-swgqk   1/1     Running   0             57s   10.20.2.7    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+
+$ kubectl -n blog delete pod posts-5b8f9b8bcc-4vc4f   # t≈10 s de la sonda
+pod "posts-5b8f9b8bcc-4vc4f" deleted from blog namespace
+Réplicas de posts completas otra vez en 9.4 s
+
+$ kubectl -n blog get pods -l app=posts -o wide   # después
+NAME                     READY   STATUS    RESTARTS      AGE   IP           NODE                              NOMINATED NODE   READINESS GATES
+posts-5b8f9b8bcc-67g4h   1/1     Running   0             10s   10.20.1.29   gke-blog-gke-main-86a41e45-mg47   <none>           <none>
+posts-5b8f9b8bcc-ghmdt   1/1     Running   0             67s   10.20.2.6    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-kmkl7   1/1     Running   0             73s   10.20.0.25   gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-pcbnd   1/1     Running   1 (21m ago)   23m   10.20.0.8    gke-blog-gke-main-dae11425-jt8g   <none>           <none>
+posts-5b8f9b8bcc-s2zns   1/1     Running   0             73s   10.20.2.5    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+posts-5b8f9b8bcc-swgqk   1/1     Running   0             67s   10.20.2.7    gke-blog-gke-main-86a41e45-sm2m   <none>           <none>
+
+$ awk '{print $3, "HTTP", $5}' F7_failover_pod_sonda.txt | sort | uniq -c   # resumen de la sonda (lectura c/0.5 s, escritura c/1 s)
+     60 escritura HTTP 201
+    119 lectura HTTP 200

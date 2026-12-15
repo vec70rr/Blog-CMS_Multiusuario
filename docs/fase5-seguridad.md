@@ -1,10 +1,45 @@
 # Fase 5 · Seguridad
 
-Checkpoint oficial: jueves 19 de noviembre de 2026. Rúbrica: IAM de menor privilegio, red
-segmentada, cifrado y secretos gestionados, con evidencia de hardening (15 puntos).
+Rúbrica: IAM de menor privilegio, red segmentada, cifrado y secretos gestionados, con
+evidencia de hardening (15 puntos).
 
 Cada control indica **dónde está en el repositorio** y **cómo se comprueba**. Las capturas
-van en `evidencias/F5_*.png` (PENDIENTE hasta desplegar).
+del despliegue en GKE están en `evidencias/proyecto/F5_*.png`; junto a cada captura de terminal
+hay un `.txt` con la salida completa del comando.
+
+## 0. Resultado de las comprobaciones en GKE
+
+| Control | Resultado observado | Evidencia |
+|---|---|---|
+| IAM del proyecto | Solo el dueño y `blog-gke-nodes` (5 roles de escritura de logs/métricas y lectura de imágenes) | `F5_iam_proyecto.png`, `F5_iam_cuentas_servicio.png` |
+| Workload Identity | La ServiceAccount `blog/media` está anotada con `blog-media@…`; la única vinculación de esa cuenta es `workloadIdentityUser` para `[blog/media]`; **0 llaves** de usuario | `F5_workload_identity.png` |
+| Bucket privado | `public_access_prevention: enforced`, acceso uniforme, versiones activas; lectura anónima directa de un objeto → **HTTP 403** | `F5_workload_identity.png`, `F5_bucket_permisos.png` |
+| Nodos privados | Las VMs del clúster solo tienen IP interna (10.10.0.x), `enablePrivateNodes: true`, acceso a la API limitado a la IP del equipo (`masterAuthorizedNetworksConfig`) | `F5_red_nodos_privados.png`, `F5_vpc.png` |
+| Salida a internet | Solo por Cloud NAT `blog-nat` | `F5_cloud_nat.png` |
+| NetworkPolicy | gateway → posts:8000 **abierto**; posts → PostgreSQL **abierto**; gateway → PostgreSQL **timeout**; pod ajeno → posts **timeout** | `F5_networkpolicy_prueba.png` |
+| Pod Security | Al crear el pod de prueba sin `securityContext`, el namespace avisa que viola el perfil `restricted` | `F5_networkpolicy_prueba.png` |
+| HTTPS | TLS 1.3 (`TLS_AES_256_GCM_SHA384`) en el puerto 443 del balanceador; cabeceras `nosniff`, `DENY`, `no-referrer` y CSP | `F5_https_cifrado.png` |
+| Contraseñas | En la base solo hay hashes `$2b$12$…` (bcrypt, costo 12) | `F5_https_cifrado.png` |
+| Secretos | `blog-jwt-secret` en Secret Manager; ningún valor en Git ni en Terraform | `F5_secret_manager.png` |
+
+**Hardening aplicado durante el despliegue** (hallazgos al revisar la consola):
+
+1. Al habilitar Compute Engine, Google crea la red `default` con reglas que abren **SSH (22)
+   y RDP (3389) a 0.0.0.0/0**. Nada del proyecto la usa, así que se borraron las cuatro reglas
+   y la red:
+   ```bash
+   for r in default-allow-icmp default-allow-internal default-allow-rdp default-allow-ssh; do
+     gcloud compute firewall-rules delete $r -q; done
+   gcloud compute networks delete default -q
+   ```
+2. La cuenta por defecto de Compute Engine (`…-compute@developer.gserviceaccount.com`) recibe
+   el rol **Editor** del proyecto. Los nodos usan `blog-gke-nodes`, así que se le quitó:
+   ```bash
+   gcloud projects remove-iam-policy-binding $PROJECT_ID \
+     --member=serviceAccount:$PROJECT_NUMBER-compute@developer.gserviceaccount.com --role=roles/editor
+   ```
+   Tras ambos cambios, `F5_iam_proyecto.png` y `F5_red_nodos_privados.png` muestran solo lo
+   necesario.
 
 ## 1. IAM de menor privilegio
 
@@ -58,13 +93,16 @@ flowchart LR
 - PostgreSQL: solo de pods con etiqueta `db-access` (auth y posts), de su réplica y del operador.
 - GKE con **Dataplane V2** hace cumplir estas políticas.
 
-Comprobación (deben fallar por tiempo de espera):
+Comprobación (las dos primeras deben fallar por tiempo de espera; resultado en
+`evidencias/proyecto/F5_networkpolicy_prueba.png`):
 
 ```bash
 # El gateway NO puede hablar con la base de datos:
-kubectl -n blog exec deploy/gateway -- sh -c "nc -zv -w 3 blog-db-rw 5432"
+kubectl -n blog exec deploy/gateway -- nc -zv -w 3 blog-db-rw 5432
 # Un pod cualquiera NO puede saltarse al gateway:
-kubectl -n blog run prueba --rm -it --restart=Never --image=busybox -- wget -qO- -T 3 http://posts:8000/api/posts
+kubectl -n blog run intruso --rm -i --restart=Never --image=busybox:1.36 -- nc -zv -w 3 posts 8000
+# Lo permitido sí funciona:
+kubectl -n blog exec deploy/gateway -- nc -zv -w 3 posts 8000
 ```
 
 ## 3. Cifrado
