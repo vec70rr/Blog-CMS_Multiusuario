@@ -1,0 +1,16 @@
+$ gcloud run deploy bienvenida --source funcion --function bienvenida --base-image python312 --region northamerica-south1 --allow-unauthenticated --max-instances 1 --project blog-cms-7cv1-vec70rr --quiet 2>&1 | grep -vE "^\s*$|Uploading|Creating Container|Setting IAM|Creating Revision|Routing traffic"
+Building using Buildpacks and deploying container to Cloud Run service [bienvenida] in project [blog-cms-7cv1-vec70rr] region [northamerica-south1]
+Building and deploying...
+Validating configuration........done
+Building Container...................................................................................................................................................done
+Done.
+Service [bienvenida] revision [bienvenida-00002-kjw] has been deployed and is serving 100 percent of traffic.
+Service URL: https://bienvenida-1015491712335.northamerica-south1.run.app
+
+$ curl -s "https://bienvenida-1015491712335.northamerica-south1.run.app/?nombre=Lizandro"
+{
+  "nombre": "Lizandro",
+  "fecha_hora": "2026-12-15T15:06:41-06:00",
+  "proveedor": "Google Cloud — Cloud Run functions (northamerica-south1, Querétaro)",
+  "mensaje": "¡Bienvenido, Lizandro! Esta respuesta la generó una función serverless."
+}

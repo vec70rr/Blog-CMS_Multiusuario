@@ -1,0 +1,23 @@
+$ gcloud run services delete bienvenida --region northamerica-south1 --project blog-cms-7cv1-vec70rr --quiet
+Deleting [bienvenida]...
+.............done.
+Deleted service [bienvenida].
+
+$ gcloud artifacts repositories delete cloud-run-source-deploy --location northamerica-south1 --project blog-cms-7cv1-vec70rr --quiet 2>&1 | tail -1
+Deleted repository [cloud-run-source-deploy].
+
+$ gcloud storage rm -r gs://run-sources-blog-cms-7cv1-vec70rr-northamerica-south1 --quiet 2>&1 | tail -1
+.....
+
+$ gcloud projects remove-iam-policy-binding blog-cms-7cv1-vec70rr --member=serviceAccount:1015491712335-compute@developer.gserviceaccount.com --role=roles/run.builder --condition=None >/dev/null && echo 'Permiso temporal roles/run.builder retirado'
+Permiso temporal roles/run.builder retirado
+Updated IAM policy for project [blog-cms-7cv1-vec70rr].
+
+$ echo '--- Verificación ---'; gcloud run services list --project blog-cms-7cv1-vec70rr --format='value(name)' | wc -l | sed 's/^/Servicios de Cloud Run: /'; gcloud artifacts repositories list --project blog-cms-7cv1-vec70rr --format='value(name)' 2>/dev/null | wc -l | sed 's/^/Repositorios de Artifact Registry: /'; gcloud storage buckets list --project blog-cms-7cv1-vec70rr --format='value(name)' | wc -l | sed 's/^/Buckets: /'
+--- Verificación ---
+Servicios de Cloud Run: 0
+Repositorios de Artifact Registry: 0
+Buckets: 0
+
+$ curl -s -o /dev/null -w 'La URL de la función ahora responde HTTP %{http_code}\n' https://bienvenida-1015491712335.northamerica-south1.run.app/
+La URL de la función ahora responde HTTP 404
