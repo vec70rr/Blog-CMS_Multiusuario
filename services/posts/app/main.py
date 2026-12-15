@@ -217,7 +217,12 @@ def create_post(data: PostIn, user: dict = Depends(current_user)):
 
 @app.get("/api/posts/{post_id}", response_model=PostOut, tags=["posts"])
 def get_post(post_id: UUID):
-    rows = read(f"SELECT {POST_COLUMNS} FROM posts.posts WHERE id = %s", (post_id,))
+    sql = f"SELECT {POST_COLUMNS} FROM posts.posts WHERE id = %s"
+    rows = read(sql, (post_id,))
+    if not rows and read_pool is not write_pool:
+        # Recién creada, la réplica puede ir atrasada: se confirma en el primario.
+        with write_pool.connection() as conn:
+            rows = conn.execute(sql, (post_id,)).fetchall()
     if not rows:
         raise HTTPException(status_code=404, detail="Publicación no encontrada")
     return rows[0]
