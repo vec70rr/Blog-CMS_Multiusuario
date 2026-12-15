@@ -1,0 +1,13 @@
+$ cat web/Dockerfile
+FROM nginx:alpine
+LABEL practica=P05
+COPY index.html /usr/share/nginx/html/index.html
+
+$ docker build -q -t mi-web:v1 web/
+sha256:46d87249a1ab93aecb94e8dfefdfdf891dbb3645aba7a9939f27fa24b0bdb8d5
+
+$ docker run -d -p 8081:80 --name mi-web mi-web:v1
+dd08c7028a0ab6c3ce6db94a829616e2e3f0e2c4656a23fe92068978a60930db
+
+$ sleep 1; curl -s http://localhost:8081 | grep -o "<h1>.*</h1>"
+<h1>Práctica 5 · Contenedores</h1>

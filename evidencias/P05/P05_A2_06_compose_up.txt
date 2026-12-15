@@ -1,0 +1,42 @@
+$ docker compose up -d --wait 2>&1 | grep -v "^ *$"
+ Network p05_default  Creating
+ Network p05_default  Created
+ Volume p05_datos  Creating
+ Volume p05_datos  Created
+ Container p05-db-1  Creating
+ Container p05-db-1  Created
+ Container p05-web-1  Creating
+ Container p05-web-1  Created
+ Container p05-db-1  Starting
+ Container p05-db-1  Started
+ Container p05-db-1  Waiting
+ Container p05-db-1  Healthy
+ Container p05-web-1  Starting
+ Container p05-web-1  Started
+ Container p05-web-1  Waiting
+ Container p05-db-1  Waiting
+ Container p05-db-1  Healthy
+ Container p05-web-1  Healthy
+
+$ docker compose ps --format "table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+SERVICE   IMAGE                STATUS                   PORTS
+db        postgres:16-alpine   Up 3 seconds (healthy)   5432/tcp
+web       p05-web              Up Less than a second    0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp
+
+$ for i in 1 2 3; do curl -s http://localhost:5000 | grep -o "<b>[0-9]*</b>"; done
+<b>1</b>
+<b>2</b>
+<b>3</b>
+
+$ docker compose exec web python -c "import socket; print(\"db se resuelve a\", socket.gethostbyname(\"db\"))"
+db se resuelve a 172.19.0.2
+
+$ docker network inspect p05_default --format "{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}"
+p05-db-1 172.19.0.2/16
+p05-web-1 172.19.0.3/16
+
+$ docker compose exec db psql -U visitas -c "SELECT count(*) AS visitas FROM visitas;"
+ visitas 
+---------
+       3
+(1 row)

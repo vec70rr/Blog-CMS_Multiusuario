@@ -1,0 +1,23 @@
+# Aplicación web (Flask) + base de datos (PostgreSQL) en una red interna de Compose.
+name: p05
+services:
+  web:
+    build: .
+    ports: ["5000:5000"]
+    environment:
+      DATABASE_URL: postgresql://visitas:${DB_PASSWORD:-solo-local}@db:5432/visitas
+    depends_on:
+      db: {condition: service_healthy}
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: visitas
+      POSTGRES_DB: visitas
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-solo-local}
+    volumes: [datos:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "visitas"]
+      interval: 2s
+      retries: 15
+volumes:
+  datos:

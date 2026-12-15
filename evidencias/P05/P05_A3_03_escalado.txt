@@ -1,0 +1,28 @@
+$ kubectl scale deployment mi-app --replicas=5
+deployment.apps/mi-app scaled
+
+$ kubectl rollout status deploy/mi-app --timeout=120s | tail -1
+deployment "mi-app" successfully rolled out
+
+$ kubectl get pods -l app=mi-app -o wide --no-headers | awk "{print \$1, \$3, \$6, \$7}"
+mi-app-79874466c9-fc9c8 Running 10.244.1.2 p05-worker2
+mi-app-79874466c9-gqzbk Running 10.244.2.2 p05-worker
+mi-app-79874466c9-j6f28 Running 10.244.1.4 p05-worker2
+mi-app-79874466c9-k9mkb Running 10.244.1.3 p05-worker2
+mi-app-79874466c9-tzbj5 Running 10.244.2.3 p05-worker
+
+$ kubectl get pods -l app=mi-app -o jsonpath="{range .items[*]}{.spec.nodeName}{\"\n\"}{end}" | sort | uniq -c
+      2 p05-worker
+      3 p05-worker2
+
+$ kubectl scale deployment mi-app --replicas=1
+deployment.apps/mi-app scaled
+
+$ sleep 1; kubectl get pods -l app=mi-app --no-headers | awk "{print \$1, \$3}"
+mi-app-79874466c9-gqzbk Terminating
+mi-app-79874466c9-k9mkb Completed
+mi-app-79874466c9-tzbj5 Running
+
+$ kubectl wait --for=delete pod -l app=mi-app --timeout=60s 2>/dev/null; sleep 3; kubectl get pods -l app=mi-app --no-headers | awk "{print \$1, \$3}"
+pod/mi-app-79874466c9-gqzbk condition met
+mi-app-79874466c9-tzbj5 Running

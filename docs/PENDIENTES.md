@@ -43,6 +43,11 @@ está **destruida**; para la demo en vivo se recrea con `terraform apply` +
 | Sus commits con su parte del trabajo | La rúbrica revisa el historial; un solo autor vale 0 en repositorio y bitácora | Los 3 |
 | Poder explicar su parte en vivo | Preguntas individuales de la exposición | Los 3 |
 | Otras entregas previas (propuesta, P02) | Mantener coherencia con lo ya entregado al profesor | Quien las tenga |
+| P02: SLA de Cloud SQL con su captura y su commit (la fila de Compute Engine ya es de vec70rr) | `practicas/P02/README.md`, tabla 1 | Quien tome Cloud SQL |
+| P03 es individual: cada quien entrega su propio reporte (el de vec70rr está en `practicas/P03/vec70rr/`) | `practicas/P03/` | Another_Player y 3nd3r-64 |
+| P04: sus filas en la tabla de contribución | `practicas/P04/README.md` | Another_Player y 3nd3r-64 |
+| P05 actividad 1 (VM en VirtualBox: snapshots, RAM, exportar OVA) | `practicas/P05/README.md`; requiere instalar VirtualBox | vec70rr |
+| P06 (VMs en Oracle Cloud): en pausa | El manual exige una cuenta de OCI | vec70rr decide |
 
 ## Repositorio y commits
 

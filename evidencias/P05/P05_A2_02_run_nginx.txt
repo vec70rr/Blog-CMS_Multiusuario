@@ -1,0 +1,39 @@
+$ docker run -d -p 8080:80 --name mi-nginx --label practica=P05 nginx:alpine
+509b5a5e97b9c9d8224a65ce611409845bc8945d6d1f20e625e36bc94084d367
+Unable to find image 'nginx:alpine' locally
+alpine: Pulling from library/nginx
+881fc932939e: Pulling fs layer
+2059805b74b5: Pulling fs layer
+430378e043df: Pulling fs layer
+a9c6fa43bf1a: Pulling fs layer
+f4ebd0cf1851: Pulling fs layer
+efd59dbee6cb: Pulling fs layer
+1dbf173d44d8: Pulling fs layer
+d72716520005: Pulling fs layer
+1dbf173d44d8: Download complete
+d72716520005: Download complete
+f4ebd0cf1851: Download complete
+a9c6fa43bf1a: Download complete
+efd59dbee6cb: Download complete
+4778aed48e94: Download complete
+176c7c726bc3: Download complete
+881fc932939e: Download complete
+881fc932939e: Pull complete
+430378e043df: Download complete
+1dbf173d44d8: Pull complete
+d72716520005: Pull complete
+f4ebd0cf1851: Pull complete
+a9c6fa43bf1a: Pull complete
+efd59dbee6cb: Pull complete
+430378e043df: Pull complete
+2059805b74b5: Download complete
+2059805b74b5: Pull complete
+Digest: sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+Status: Downloaded newer image for nginx:alpine
+
+$ sleep 2; docker ps --filter name=mi-nginx --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+NAMES      IMAGE          STATUS         PORTS
+mi-nginx   nginx:alpine   Up 2 seconds   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+
+$ curl -s -o /dev/null -w "HTTP %{http_code} desde http://localhost:8080\n" http://localhost:8080
+HTTP 200 desde http://localhost:8080

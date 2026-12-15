@@ -1,0 +1,26 @@
+$ kubectl rollout history deployment/mi-app
+deployment.apps/mi-app 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         nginx 1.25 -> 1.27
+
+$ kubectl rollout undo deployment/mi-app
+deployment.apps/mi-app rolled back
+
+$ kubectl rollout status deployment/mi-app
+Waiting for deployment "mi-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "mi-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "mi-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "mi-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "mi-app" rollout to finish: 1 old replicas are pending termination...
+deployment "mi-app" successfully rolled out
+
+$ kubectl get deploy mi-app -o jsonpath="{.spec.template.spec.containers[0].image}{\"\n\"}"
+nginx:1.25-alpine
+
+$ sleep 2; curl -sI http://localhost:30080 | grep -i ^server
+Server: nginx/1.25.5
+
+$ kubectl get pods -l app=mi-app --no-headers | awk "{print \$1, \$2, \$3}"
+mi-app-79874466c9-5hk49 1/1 Running
+mi-app-79874466c9-6bh6r 1/1 Running

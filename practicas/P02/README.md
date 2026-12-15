@@ -15,12 +15,10 @@
 | Integrante | Servicio y URL (fecha) | Compromiso por configuración | Definición de inactividad | Exclusiones | Créditos | Reclamación | Min/mes permitidos |
 |---|---|---|---|---|---|---|---|
 | 3nd3r-64 | **Cloud Storage** · <https://cloud.google.com/storage/sla> · última modificación 14/10/2026 · consultado 14/12/2026 | Standard multirregión o birregión ≥ 99.95 % · **Standard regional ≥ 99.9 %** (el del proyecto) · Nearline/Coldline/Archive regional ≥ 99.0 %. Solo Estocolmo tiene cifras menores (regional 99.5 %) | No mide minutos caídos sino **tasa de error**: *Monthly Uptime Percentage* = 100 % − promedio de las tasas de error de cada periodo de **5 minutos** del mes. Tasa de error = peticiones válidas con respuesta HTTP 5xx ÷ peticiones válidas. Las peticiones repetidas solo cuentan si respetan la espera exponencial (de 1 s a 32 s) | (a) Funciones en vista previa; (b) funciones excluidas en la documentación; (c) errores por causas fuera del control razonable de Google; software o hardware del cliente o de terceros; abusos que violen el contrato; cuotas de la consola | Para Standard regional: 99.0 % a < 99.9 % → **10 %**; 95.0 % a < 99.0 % → **25 %**; < 95.0 % → **50 %** de la factura mensual del servicio afectado. Tope: 50 %. Se abonan a facturas futuras | Avisar a soporte técnico dentro de **30 días** desde que se tiene derecho; si no, se pierde. El crédito se aplica en un plazo de 60 días. Es el **remedio único y exclusivo** | 99.95 % → 21.6 · **99.9 % → 43.2** · 99.0 % → 432 |
-| *(por asignar)* | **Compute Engine** (cómputo y balanceo) · <https://cloud.google.com/compute/sla> · última modificación 14/10/2026 | Instancias en varias zonas ≥ 99.99 % · instancia individual ≥ 99.9 % · balanceo ≥ 99.99 % (nivel de red Premium). Solo Estocolmo baja a 99.95 % | Pérdida de conectividad externa o de acceso al disco persistente durante **uno o más minutos consecutivos**; en multizona, de *todas* las instancias en ejecución | Las mismas cuatro, más cuotas aplicadas por el sistema | Multizona y balanceo: 99.00 % a < 99.99 % → 10 %; 95 % a < 99 % → 25 %; < 95 % → 100 %. Instancia individual: 95 % a < 99.9 % → 10 % | Avisar en **60 días** y entregar registros con fecha y hora de cada corte. Remedio único | 99.99 % → 4.3 · 99.9 % → 43.2 |
+| vec70rr | **Compute Engine** (cómputo y balanceo) · <https://cloud.google.com/compute/sla> · última modificación 14/10/2026 · consultado 15/12/2026 | Nivel Premium, todas las regiones salvo Estocolmo (incluye México): instancias en varias zonas ≥ 99.99 % · instancia individual de la familia optimizada para memoria ≥ 99.95 % · **instancia individual de las demás familias ≥ 99.9 %** · balanceo ≥ 99.99 %. Nivel Standard: multizona y balanceo ≥ 99.9 % | *Downtime*: pérdida de conectividad externa o de acceso al disco persistente de la instancia (en multizona, de **todas** las instancias en ejecución); en balanceo, pérdida de conectividad externa con todos los backends sanos por falla de Google. Cuenta solo en periodos de **uno o más minutos consecutivos**; los cortes de menos de un minuto no cuentan. Medición: mes calendario por proyecto y región, o por instancia | (a) Funciones en vista previa; (b) funciones excluidas en la documentación; (c) errores (i) fuera del control razonable de Google, (ii) por software o hardware del cliente o de terceros, (iii) por abusos que violen el contrato, (iv) por cuotas del sistema o de la consola. Una caída de VPN administrada no cuenta (tiene su propio SLA) | Multizona y balanceo (Premium): 99.00 % a < 99.99 % → **10 %**; 95 % a < 99 % → **25 %**; < 95 % → **100 %**. Instancia individual: 95 % a < 99.9 % → 10 %; 90 % a < 95 % → 25 %; < 90 % → 100 %. Tope: lo facturado por el servicio ese mes; crédito para facturas futuras | Avisar a soporte técnico en **60 días** y entregar **registros con fecha y hora de cada periodo de inactividad**; si no, se pierde el derecho. Se aplica en 60 días. **Remedio único y exclusivo** | 99.99 % → 4.3 · 99.95 % → 21.6 · **99.9 % → 43.2** |
 | *(por asignar)* | **Cloud SQL** (base de datos gestionada, arquitectura inicial) · <https://cloud.google.com/sql/sla> · última modificación 03/10/2025 | Enterprise Plus con alta disponibilidad ≥ 99.99 % · Enterprise con alta disponibilidad ≥ 99.95 % · **sin alta disponibilidad: no hay compromiso** | Todas las peticiones válidas a una instancia con alta disponibilidad fallan durante un minuto consecutivo; el mantenimiento programado no cuenta en Enterprise | Las mismas, más funciones obsoletas y reinicios hechos por el cliente | Enterprise Plus: 99.0 % a < 99.99 % → 10 %; 95 % a < 99 % → 25 %; < 95 % → 100 % | Avisar en **30 días**. Remedio único | 99.99 % → 4.3 · 99.95 % → 21.6 |
 
-Las filas «por asignar» las verifiqué para poder calcular la tabla 2; cada compañero debe
-revisar la suya, tomar su captura (`P02_B1_<servicio>_<usuario>.png`) y subirla con su propio
-commit.
+La fila de Cloud SQL sigue «por asignar»: la verificó 3nd3r-64 para la tabla 2, y su dueño debe tomar su captura (`P02_B1_<servicio>_<usuario>.png`) y subirla con su propio commit.
 
 **Cálculos de mi servicio (Cloud Storage Standard regional, 99.9 %):**
 
@@ -37,6 +35,25 @@ Evidencia: `P02_B1_cloud-storage_3nd3r-64.png` (título y compromisos) y
 
 ![SLA de Cloud Storage](../../evidencias/P02/P02_B1_cloud-storage_3nd3r-64.png)
 ![Fecha de modificación](../../evidencias/P02/P02_B1_cloud-storage_3nd3r-64_fecha.png)
+
+**Cálculos de vec70rr (Compute Engine, contrato del 14/10/2026):**
+
+- Inactividad permitida en un mes de 30 días (43 200 min): multizona y balanceo 99.99 % → **4.3 min**;
+  instancia individual optimizada para memoria 99.95 % → **21.6 min**; instancia individual 99.9 % → **43.2 min**.
+- Crédito con disponibilidad de 99.0 % sobre una factura de 100 USD: en multizona o balanceo cae en
+  «99.00 % a < 99.99 %» → 10 % → **10 USD**; en instancia individual cae en «95 % a < 99.9 %» → 10 % →
+  **10 USD**. En los dos casos es crédito para facturas futuras, no un reembolso.
+- **Región de México:** la versión vigente solo distingue a **Estocolmo** (multizona y balanceo de 99.95 %).
+  Querétaro (`northamerica-south1`) tiene ya los compromisos generales: 99.99 % multizona y 99.99 % en balanceo.
+  La versión del 4 de marzo de 2025, que cita el enunciado, sí listaba a México con 99.95 % (ver el hallazgo de abajo).
+- Para el proyecto del equipo cuenta la cifra de **multizona**: los nodos de GKE están repartidos en las zonas
+  `northamerica-south1-a` y `-b`, así que el cómputo entra en «Instances in Multiple Zones».
+
+Evidencia: `P02_B1_compute-engine_vec70rr.png` (título y compromiso multizona) y
+`P02_B1_compute-engine_vec70rr_fecha.png` (exclusiones y fecha de última modificación).
+
+![SLA de Compute Engine](../../evidencias/P02/P02_B1_compute-engine_vec70rr.png)
+![Exclusiones y fecha del SLA de Compute Engine](../../evidencias/P02/P02_B1_compute-engine_vec70rr_fecha.png)
 
 **Hallazgo.** El enunciado de la práctica cita la versión del 4 de marzo de 2025 del SLA de
 Compute Engine, donde Querétaro tenía un compromiso menor (multizona 99.95 %). En la versión
@@ -176,7 +193,8 @@ recupere al menos el 25 % del presupuesto, o antes solo si es una corrección de
 - [x] SLO menor que el compuesto; SLA del equipo menos exigente que el SLO
 - [x] `docs/slo.md` enlazado desde `docs/fase2.md`
 - [x] Sin credenciales en capturas ni archivos
-- [ ] Captura y commit del SLA de cada uno de los otros dos integrantes
+- [x] Captura del SLA de Compute Engine (vec70rr)
+- [ ] Captura y commit del SLA de Cloud SQL (integrante por asignar)
 - [ ] Bonus: monitor sintético con 24 h de datos (se activará cuando el sistema tenga URL pública)
 
 ## 7. Conclusiones
@@ -194,7 +212,7 @@ diseño final no es nuestro clúster sino el almacenamiento de objetos regional.
 - Beyer, B., Jones, C., Petoff, J. y Murphy, N. (2016). *Site Reliability Engineering*, cap. 4. O'Reilly. https://sre.google/sre-book/service-level-objectives/
 - Cloudflare. (2025, 18 de noviembre). *Cloudflare outage on November 18, 2025*. https://blog.cloudflare.com/18-november-2025-outage/
 - Google Cloud. (2026, 14 de octubre). *Cloud Storage Service Level Agreement (SLA)*. https://cloud.google.com/storage/sla (consultado el 14 de diciembre de 2026)
-- Google Cloud. (2026, 14 de octubre). *Compute Engine Service Level Agreement (SLA)*. https://cloud.google.com/compute/sla (consultado el 14 de diciembre de 2026)
+- Google Cloud. (2026, 14 de octubre). *Compute Engine Service Level Agreement (SLA)*. https://cloud.google.com/compute/sla (consultado el 14 y el 15 de diciembre de 2026)
 - Google Cloud. (2026, 14 de octubre). *Google Kubernetes Engine Service Level Agreement (SLA)*. https://cloud.google.com/kubernetes-engine/sla (consultado el 14 de diciembre de 2026)
 - Google Cloud. (2026, 14 de octubre). *Cloud Run Service Level Agreement (SLA)*. https://cloud.google.com/run/sla (consultado el 14 de diciembre de 2026)
 - Google Cloud. (2025, 3 de octubre). *Cloud SQL Service Level Agreement (SLA)*. https://cloud.google.com/sql/sla (consultado el 14 de diciembre de 2026)
@@ -205,13 +223,14 @@ diseño final no es nuestro clúster sino el almacenamiento de objetos regional.
 | Herramienta | Para qué |
 |---|---|
 | Claude Code (Anthropic) | Consultar las páginas oficiales de SLA, tomar las capturas, hacer los cálculos y redactar el borrador de este reporte y de `docs/slo.md`. Las cifras se cotejaron contra el texto del contrato. |
+| Claude (vec70rr) | Consulta e investigación sobre las herramientas y servicios usados . |
 
 ## 10. Contribución
 
 | Integrante | Qué hizo |
 |---|---|
 | 3nd3r-64 (Hernández Vargas Uriel Yair) | SLA de Cloud Storage (tabla 1 y capturas); tablas 2 y 3; cláusula de SLA; respuestas 1–6; `docs/slo.md` y `docs/fase2.md` |
-| vec70rr (Hernández Ramírez Lizandro) | *(por completar: su SLA y su captura)* |
+| vec70rr (Hernández Ramírez Lizandro) | SLA de Compute Engine (fila de la tabla 1, cálculos y capturas `P02_B1_compute-engine_vec70rr*.png`) |
 | Another_Player (González Tetuán Héctor David) | *(por completar: su SLA y su captura)* |
 
 ## Nota sobre fechas

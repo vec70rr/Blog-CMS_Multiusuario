@@ -1,0 +1,8 @@
+$ python3 latencia.py 20
+Proveedor Región                               mediana   mínimo   (N=20)
+GCP       northamerica-south1 (Querétaro)       20.4 ms   17.9 ms
+GCP       us-east4 (Virginia)                   75.6 ms   71.9 ms
+OCI       mx-queretaro-1 (Querétaro)             8.9 ms    8.4 ms
+OCI       us-ashburn-1 (Virginia)               60.4 ms   59.2 ms
+AWS       mx-central-1 (Querétaro)               9.7 ms    8.7 ms
+AWS       us-east-1 (Virginia)                  63.3 ms   62.9 ms

@@ -1,0 +1,18 @@
+$ kubectl set image deployment/mi-app nginx=nginx:1.27-alpine
+deployment.apps/mi-app image updated
+
+$ kubectl annotate deployment/mi-app kubernetes.io/change-cause="nginx 1.25 -> 1.27" --overwrite >/dev/null; kubectl rollout status deployment/mi-app
+Waiting for deployment "mi-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "mi-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "mi-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "mi-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "mi-app" rollout to finish: 1 old replicas are pending termination...
+deployment "mi-app" successfully rolled out
+
+$ kubectl get rs -l app=mi-app -o wide | awk "{print \$1, \$2, \$4, \$7}" | column -t
+NAME               DESIRED  READY  IMAGES
+mi-app-79874466c9  0        0      nginx:1.25-alpine
+mi-app-7fcc5bd4f   2        2      nginx:1.27-alpine
+
+$ curl -sI http://localhost:30080 | grep -i ^server
+Server: nginx/1.27.5

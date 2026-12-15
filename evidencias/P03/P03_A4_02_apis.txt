@@ -1,0 +1,9 @@
+$ gcloud services enable run.googleapis.com cloudbuild.googleapis.com --project blog-cms-7cv1-vec70rr && echo "APIs habilitadas"
+APIs habilitadas
+Operation "operations/acat.p2-1015491712335-015a5260-453b-4ae3-b72c-d6dd7fd2fcb3" finished successfully.
+
+$ gcloud services list --enabled --project blog-cms-7cv1-vec70rr --format="table(config.name,config.title)" | grep -E "NAME|run\.|cloudbuild|artifactregistry"
+NAME                                 TITLE
+artifactregistry.googleapis.com      Artifact Registry API
+cloudbuild.googleapis.com            Cloud Build API
+run.googleapis.com                   Cloud Run Admin API

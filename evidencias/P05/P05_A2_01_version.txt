@@ -1,0 +1,8 @@
+$ docker --version
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+
+$ docker compose version
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+
+$ docker info --format "Servidor {{.ServerVersion}} · {{.OperatingSystem}} · cgroup {{.CgroupVersion}} · rootless: {{.SecurityOptions}}"
+Servidor 29.1.3 · Ubuntu 24.04.4 LTS · cgroup 2 · rootless: [name=apparmor name=seccomp,profile=builtin name=cgroupns]
