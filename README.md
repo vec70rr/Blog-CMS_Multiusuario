@@ -51,9 +51,11 @@ Documentación por fase en [`docs/`](docs/README.md) · bitácora en [`bitacora/
 Requisito: Docker Desktop.
 
 ```powershell
-copy env.example .env      # edita .env y cambia las dos contraseñas
+copy env.example .env      # edita .env y cambia las contraseñas (en Linux/macOS: cp env.example .env)
 docker compose up --build
 ```
+
+El usuario `admin` solo se puede registrar con la contraseña `ADMIN_PASSWORD` de `.env`.
 
 Abre <http://localhost:8080>. Documentación interactiva de la API (OpenAPI/Swagger):
 `/api/auth/docs`, `/api/posts/docs`, `/api/media/docs`.
@@ -66,7 +68,11 @@ Requisitos: Docker Desktop, [kind](https://kind.sigs.k8s.io/), kubectl y helm
 (`winget install Kubernetes.kind Kubernetes.kubectl Helm.Helm`).
 
 ```powershell
-.\scripts\local-kind.ps1
+.\scripts\local-kind.ps1     # Windows
+```
+
+```bash
+./scripts/local-kind.sh      # Linux o macOS
 ```
 
 El script crea un clúster de 3 nodos, construye las imágenes, instala el operador de

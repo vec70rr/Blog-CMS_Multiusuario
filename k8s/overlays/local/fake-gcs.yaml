@@ -12,6 +12,8 @@ spec:
     metadata:
       labels: {app: fake-gcs}
     spec:
+      # Sin esto Kubernetes inyecta FAKE_GCS_PORT=tcp://... (por el Service) y el emulador no arranca.
+      enableServiceLinks: false
       containers:
         - name: fake-gcs
           image: fsouza/fake-gcs-server:latest
