@@ -17,6 +17,7 @@ locals {
 # ---------- APIs necesarias ----------
 resource "google_project_service" "apis" {
   for_each = toset([
+    "cloudresourcemanager.googleapis.com", # asignar roles del proyecto
     "compute.googleapis.com",
     "container.googleapis.com",
     "artifactregistry.googleapis.com",
@@ -99,6 +100,7 @@ resource "google_project_iam_member" "nodes" {
   project = var.project_id
   role    = each.value
   member  = "serviceAccount:${google_service_account.nodes.email}"
+  depends_on = [google_project_service.apis]
 }
 
 # Cuenta del servicio media: SOLO objetos del bucket de imágenes.
@@ -130,6 +132,7 @@ resource "google_project_iam_member" "developers" {
   project = var.project_id
   role    = each.value.role
   member  = "user:${each.value.user}"
+  depends_on = [google_project_service.apis]
 }
 
 # ---------- Almacenamiento de objetos ----------
