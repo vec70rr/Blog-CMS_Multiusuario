@@ -56,6 +56,10 @@ if (-not (kubectl -n blog get secret blog-secrets --ignore-not-found -o name)) {
 if (-not (kubectl -n observability get secret grafana-admin --ignore-not-found -o name)) {
     kubectl -n observability create secret generic grafana-admin "--from-literal=password=$(New-RandomText 18)"
 }
+if (-not (kubectl -n blog get secret blog-admin --ignore-not-found -o name)) {
+    # Hexadecimal: sin caracteres raros; con ella se registra el usuario "admin" del blog.
+    kubectl -n blog create secret generic blog-admin "--from-literal=password=$(-join ((1..32) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) }))"
+}
 
 Invoke-Step "Aplicación" { kubectl apply -k k8s/overlays/local }
 Invoke-Step "Observabilidad" { kubectl apply -k k8s/observability }

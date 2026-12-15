@@ -4,6 +4,7 @@
 #    al Secret de Kubernetes blog-secrets.
 #  - TLS: certificado autofirmado para el HTTPS del gateway.
 #  - Grafana: contraseña aleatoria del usuario admin.
+#  - Blog: contraseña inicial con la que se registra el usuario admin.
 # Uso (Cloud Shell, con kubectl ya apuntando al clúster):  ./scripts/gke-secrets.sh
 set -euo pipefail
 
@@ -37,5 +38,13 @@ if ! kubectl -n observability get secret grafana-admin >/dev/null 2>&1; then
     --from-literal=password="$(openssl rand -base64 18)"
 fi
 
-echo "Secretos listos. Contraseña de Grafana:"
+# 4) Contraseña inicial del usuario admin del blog.
+if ! kubectl -n blog get secret blog-admin >/dev/null 2>&1; then
+  kubectl -n blog create secret generic blog-admin \
+    --from-literal=password="$(openssl rand -hex 16)"
+fi
+
+echo "Secretos listos. Regístrate en el blog como 'admin' con esta contraseña:"
+echo "  kubectl -n blog get secret blog-admin -o jsonpath='{.data.password}' | base64 -d"
+echo "Contraseña de Grafana:"
 echo "  kubectl -n observability get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d"

@@ -1,4 +1,5 @@
 """auth-service: registro, inicio de sesión y perfil de los usuarios del blog."""
+import hmac
 import os
 import uuid
 from contextlib import asynccontextmanager
@@ -28,6 +29,9 @@ CREATE TABLE IF NOT EXISTS auth.users (
 
 # Usuarios que reciben rol admin al registrarse (lista separada por comas).
 ADMIN_USERS = {u.strip() for u in os.getenv("ADMIN_USERS", "").split(",") if u.strip()}
+# Esos nombres solo se pueden registrar con esta contraseña inicial (llega de un Secret).
+# Sin ella nadie puede registrarlos: así un extraño no se vuelve admin por llegar primero.
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 
 pool = make_pool(os.environ["DB_WRITE_URL"])
 
@@ -97,6 +101,10 @@ def readyz():
 @app.post("/api/auth/register", response_model=UserOut, status_code=201, tags=["auth"])
 def register(data: RegisterIn):
     """Crea un usuario. La contraseña se guarda como hash bcrypt, nunca en claro."""
+    if data.username in ADMIN_USERS and not (
+        ADMIN_PASSWORD and hmac.compare_digest(data.password.encode(), ADMIN_PASSWORD.encode())
+    ):
+        raise HTTPException(status_code=403, detail="Nombre de usuario reservado")
     password_hash = bcrypt.hashpw(data.password.encode(), bcrypt.gensalt()).decode()
     role = "admin" if data.username in ADMIN_USERS else "author"
     user_id = str(uuid.uuid4())

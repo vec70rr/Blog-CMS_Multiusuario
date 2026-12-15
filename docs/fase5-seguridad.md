@@ -90,6 +90,7 @@ servicios con mTLS.
 | Usuario y contraseña de PostgreSQL | Secret `blog-db-app`, generado por el operador | Variables de entorno desde el Secret |
 | Certificado TLS | Secret `gateway-tls` | Volumen de solo lectura |
 | Contraseña de Grafana | Secret `grafana-admin`, aleatoria | Variable de entorno |
+| Contraseña inicial del admin del blog | Secret `blog-admin`, aleatoria. El nombre `admin` solo se puede registrar con ella (403 en otro caso) | Variable de entorno |
 
 - **Ningún secreto está en Git:** `.gitignore` bloquea `.env`, `terraform.tfvars`, `*.pem`,
   `*.key` y JSON de credenciales; el valor del JWT tampoco queda en el estado de Terraform.

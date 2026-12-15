@@ -27,6 +27,7 @@ services:
       DB_WRITE_URL: postgresql://blog:${DB_PASSWORD}@db:5432/blog
       JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET en .env}
       ADMIN_USERS: ${ADMIN_USERS:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy

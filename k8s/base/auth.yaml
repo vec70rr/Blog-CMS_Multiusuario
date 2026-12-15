@@ -48,6 +48,10 @@ spec:
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef: {name: blog-secrets, key: JWT_SECRET}
+            # Contraseña inicial del admin; sin el Secret nadie puede registrar ese nombre.
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: blog-admin, key: password, optional: true}
             - name: DB_USER
               valueFrom:
                 secretKeyRef: {name: blog-db-app, key: username}
