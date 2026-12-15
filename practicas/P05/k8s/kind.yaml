@@ -1,0 +1,10 @@
+# Clúster local de 3 nodos; el NodePort 30080 se publica en localhost:30080.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: p05
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - {containerPort: 30080, hostPort: 30080}
+  - role: worker
+  - role: worker

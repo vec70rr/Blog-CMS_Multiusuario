@@ -1,0 +1,33 @@
+$ docker compose down -v 2>&1 | grep -v "^ *$"
+ Container p05-web-1  Stopping
+ Container p05-web-1  Stopped
+ Container p05-web-1  Removing
+ Container p05-web-1  Removed
+ Container p05-db-1  Stopping
+ Container p05-db-1  Stopped
+ Container p05-db-1  Removing
+ Container p05-db-1  Removed
+ Volume p05_datos  Removing
+ Network p05_default  Removing
+ Volume p05_datos  Removed
+ Network p05_default  Removed
+
+$ docker rm -f mi-nginx mi-web hola-go
+mi-nginx
+mi-web
+hola-go
+
+$ docker system prune -a -f --filter label=practica=P05 | tail -3
+u67tbsckchjmruvhxv1p33evs
+
+Total reclaimed space: 1.161GB
+
+$ docker rmi nginx:alpine golang:1.23-alpine gcr.io/distroless/static-debian12:nonroot python:3.12-slim | grep -c Deleted
+1
+Error response from daemon: No such image: golang:1.23-alpine
+Error response from daemon: No such image: gcr.io/distroless/static-debian12:nonroot
+Error response from daemon: No such image: python:3.12-slim
+
+$ docker ps -a --filter label=practica=P05 --format "{{.Names}}" | wc -l; docker images --format "{{.Repository}}:{{.Tag}}" | grep -E "mi-web|hola-go|p05|^nginx:alpine|golang|distroless|python:3.12" | wc -l
+0
+0

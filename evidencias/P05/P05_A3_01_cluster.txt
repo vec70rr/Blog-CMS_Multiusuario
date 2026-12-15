@@ -1,0 +1,8 @@
+$ kind get clusters
+p05
+
+$ kubectl get nodes -o wide
+NAME                STATUS     ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+p05-control-plane   NotReady   control-plane   17s   v1.31.2   172.18.0.3    <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-44-generic   containerd://1.7.18
+p05-worker          NotReady   <none>          1s    v1.31.2   172.18.0.4    <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-44-generic   containerd://1.7.18
+p05-worker2         NotReady   <none>          1s    v1.31.2   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-44-generic   containerd://1.7.18

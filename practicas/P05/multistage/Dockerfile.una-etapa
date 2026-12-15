@@ -1,0 +1,8 @@
+# Una sola etapa: la imagen final lleva el compilador y todo el SDK de Go.
+FROM golang:1.23-alpine
+LABEL practica=P05
+WORKDIR /src
+COPY go.mod main.go ./
+RUN go build -o /hola .
+EXPOSE 8080
+CMD ["/hola"]

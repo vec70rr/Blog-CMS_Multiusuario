@@ -1,0 +1,14 @@
+$ docker inspect mi-web --format "Imagen: {{.Config.Image}} | Estado: {{.State.Status}} | PID: {{.State.Pid}} | IP: {{.NetworkSettings.Networks.bridge.IPAddress}} | Puertos: {{json .NetworkSettings.Ports}} | Etiquetas: {{json .Config.Labels}}"
+Imagen: mi-web:v1 | Estado: running | PID: 96191 | IP: 172.17.0.3 | Puertos: {"80/tcp":[{"HostIp":"0.0.0.0","HostPort":"8081"},{"HostIp":"::","HostPort":"8081"}]} | Etiquetas: {"maintainer":"NGINX Docker Maintainers <docker-maint@nginx.com>","practica":"P05"}
+
+$ for i in 1 2 3; do curl -s -o /dev/null http://localhost:8081; done; docker logs --tail 4 mi-web
+172.17.0.1 - - [15/Dec/2026:20:51:14 +0000] "GET / HTTP/1.1" 200 466 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.8103.15 Safari/537.36" "-"
+172.17.0.1 - - [15/Dec/2026:20:51:58 +0000] "GET / HTTP/1.1" 200 466 "-" "curl/8.5.0" "-"
+172.17.0.1 - - [15/Dec/2026:20:51:58 +0000] "GET / HTTP/1.1" 200 466 "-" "curl/8.5.0" "-"
+172.17.0.1 - - [15/Dec/2026:20:51:58 +0000] "GET / HTTP/1.1" 200 466 "-" "curl/8.5.0" "-"
+
+$ docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}\t{{.PIDs}}" mi-nginx mi-web hola-go
+NAME       CPU %     MEM USAGE / LIMIT     NET I/O           PIDS
+mi-nginx   0.00%     15.87MiB / 15.24GiB   6.01kB / 3.16kB   21
+mi-web     0.00%     16.5MiB / 15.24GiB    7.06kB / 5.38kB   21
+hola-go    0.00%     1.598MiB / 15.24GiB   3.26kB / 645B     5

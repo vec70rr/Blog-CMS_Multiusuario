@@ -1,0 +1,6 @@
+$ kind delete cluster --name p05
+Deleting cluster "p05" ...
+Deleted nodes: ["p05-worker" "p05-control-plane" "p05-worker2"]
+
+$ kind get clusters
+No kind clusters found.

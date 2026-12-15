@@ -1,0 +1,22 @@
+$ docker build -q -f multistage/Dockerfile.una-etapa -t hola-go:una-etapa multistage/
+sha256:5376198fee6da84115648934f3d4c0b15470b4b5b6a6076166f29535626b0488
+
+$ docker build -q -t hola-go:multietapa multistage/
+sha256:e90ef70e138db1cdb0e963c3fb23f666b90bfe525ea7bf8848e1e254fb4eb2eb
+
+$ docker images --filter reference="hola-go" --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
+REPOSITORY:TAG       SIZE
+hola-go:multietapa   13.5MB
+hola-go:una-etapa    477MB
+
+$ docker run -d -p 8082:8080 --name hola-go hola-go:multietapa
+f1487ffd6fa8c3090b00fbac05a8170fd44aa9c880b31812fd2f43f79fc56f9b
+
+$ sleep 1; curl -s http://localhost:8082
+Hola Mundo desde Go (contenedor f1487ffd6fa8)
+
+$ docker run --rm --entrypoint sh hola-go:multietapa -c true || echo "→ distroless no tiene shell"
+→ distroless no tiene shell
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+
+Run 'docker run --help' for more information

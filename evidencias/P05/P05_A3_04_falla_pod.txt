@@ -1,0 +1,9 @@
+$ ./k8s/simular-falla.sh
+Antes:
+  mi-app-79874466c9-ldgr5 1/1 Running
+  mi-app-79874466c9-tzbj5 1/1 Running
+pod "mi-app-79874466c9-ldgr5" deleted from default namespace
+Después:
+  mi-app-79874466c9-s4dlv 1/1 Running edad 3s
+  mi-app-79874466c9-tzbj5 1/1 Running edad 95s
+Pod borrado: mi-app-79874466c9-ldgr5 · 2/2 réplicas listas de nuevo en 2.8 s
