@@ -1,0 +1,33 @@
+$ VBoxManage export ubuntu-srv-p5 --output "$HOME/VirtualBox VMs/export/ubuntu-srv-p5.ova" --ovf20 --manifest --vsys 0 --product "Practica 5 - Sistemas Distribuidos" --vendor "vec70rr"
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Successfully exported 1 machine(s).
+$ ls -lh "$HOME/VirtualBox VMs/export/ubuntu-srv-p5.ova"
+-rw------- 1 vec70r vec70r 2,8G dic 15 19:07 /home/vec70r/VirtualBox VMs/export/ubuntu-srv-p5.ova
+$ tar -tvf "$HOME/VirtualBox VMs/export/ubuntu-srv-p5.ova"
+-rw-r----- vboxovf20/vbox_v7.2.24r175303 8473 2026-12-15 19:06 ubuntu-srv-p5.ovf
+-rw-rw---- vboxovf20/vbox_v7.2.24r175303 2976519680 2026-12-15 19:06 ubuntu-srv-p5-disk001.vmdk
+-rw-r----- vboxovf20/vbox_v7.2.24r175303        197 2026-12-15 19:07 ubuntu-srv-p5.mf
+$ tar -xOf "$HOME/VirtualBox VMs/export/ubuntu-srv-p5.ova" ubuntu-srv-p5.mf
+SHA256 (ubuntu-srv-p5.ovf) = e07e880ea561d57269089318842f4917aa2340691c1a8b6a6a8e9dd78362a10b
+SHA256 (ubuntu-srv-p5-disk001.vmdk) = 794cc4bc0f3ff16ee29caec6ae12f436916f474c40d2d78b6c6ccd65d28615a7
+$ tar -xOf "$HOME/VirtualBox VMs/export/ubuntu-srv-p5.ova" ubuntu-srv-p5.ovf | grep -E "<rasd:(ElementName|VirtualQuantity)>|ovf:capacity=|OperatingSystemSection ovf:id|<Product>|<Vendor>" | sed "s/^ *//; s/ vbox:uuid=.*//"
+<Disk ovf:capacity="0" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/interfaces/specifications/vmdk.html#streamOptimized"
+<Product>Practica 5 - Sistemas Distribuidos</Product>
+<Vendor>vec70rr</Vendor>
+<OperatingSystemSection ovf:id="94">
+<rasd:VirtualQuantity>2</rasd:VirtualQuantity>
+<rasd:VirtualQuantity>2048</rasd:VirtualQuantity>
+$ tar -xOf "$HOME/VirtualBox VMs/export/ubuntu-srv-p5.ova" ubuntu-srv-p5-disk001.vmdk | head -c 1024 | strings | grep -E "createType|parentCID|SPARSE"
+parentCID=ffffffff
+createType="streamOptimized"
+RDONLY 41943040 SPARSE "ubuntu-srv-p5-disk001.vmdk"
+$ VBoxManage import "$HOME/VirtualBox VMs/export/ubuntu-srv-p5.ova" --dry-run | grep -E "OS type|CPUs|memory|Network|Hard disk"
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Interpreting /home/vec70r/VirtualBox VMs/export/ubuntu-srv-p5.ova...
+OK.
+ 0: Suggested OS type: "Ubuntu24_LTS_64"
+ 7: Number of CPUs: 2
+ 8: Guest memory: 2048 MB
+    (change with "--vsys 0 --memory <MB>")
+10: Network adapter: orig NAT, config 3, extra slot=0;type=NAT
+15: Hard disk image: source image=ubuntu-srv-p5-disk001.vmdk, target path=ubuntu-srv-p5-disk001.vmdk, controller=14;port=0

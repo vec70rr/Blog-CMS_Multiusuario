@@ -1,0 +1,19 @@
+$ VBoxManage snapshot ubuntu-srv-p5 take 01-inicial --description "Ubuntu Server recien instalado, sin nginx"
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Snapshot taken. UUID: c26361b7-4149-4b4b-8ccd-4a838c4238ce
+$ VBoxManage snapshot ubuntu-srv-p5 take 02-con-nginx --description "Despues de apt install nginx"
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Snapshot taken. UUID: 1bcd671e-5fb4-4015-8715-614983be1aab
+$ VBoxManage snapshot ubuntu-srv-p5 list
+   Name: 01-inicial (UUID: c26361b7-4149-4b4b-8ccd-4a838c4238ce)
+   Description: Ubuntu Server recien instalado, sin nginx
+      Name: 02-con-nginx (UUID: 1bcd671e-5fb4-4015-8715-614983be1aab) *
+      Description: Despues de apt install nginx
+$ VBoxManage snapshot ubuntu-srv-p5 restore 01-inicial
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Restoring snapshot '01-inicial' (c26361b7-4149-4b4b-8ccd-4a838c4238ce)
+$ VBoxManage snapshot ubuntu-srv-p5 list
+   Name: 01-inicial (UUID: c26361b7-4149-4b4b-8ccd-4a838c4238ce) *
+   Description: Ubuntu Server recien instalado, sin nginx
+      Name: 02-con-nginx (UUID: 1bcd671e-5fb4-4015-8715-614983be1aab)
+      Description: Despues de apt install nginx

@@ -1,0 +1,21 @@
+$ VBoxManage createvm --name ubuntu-srv-p5 --ostype Ubuntu24_LTS_64 --register
+Virtual machine 'ubuntu-srv-p5' is created and registered.
+UUID: 3ec35ff8-3426-475e-a441-f20ff3e34590
+Settings file: '/home/vec70r/VirtualBox VMs/ubuntu-srv-p5/ubuntu-srv-p5.vbox'
+$ VBoxManage modifyvm ubuntu-srv-p5 --cpus 2 --memory 2048 --nic1 nat --graphicscontroller vmsvga --vram 16
+$ VBoxManage createmedium disk --filename "$HOME/VirtualBox VMs/ubuntu-srv-p5/ubuntu-srv-p5.vdi" --size 20480 --format VDI --variant Standard
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Medium created. UUID: 900f129a-f8d3-413d-9fc4-bc38a77ee513
+$ VBoxManage storagectl ubuntu-srv-p5 --name SATA --add sata --controller IntelAhci
+$ VBoxManage storageattach ubuntu-srv-p5 --storagectl SATA --port 0 --device 0 --type hdd --medium "$HOME/VirtualBox VMs/ubuntu-srv-p5/ubuntu-srv-p5.vdi"
+$ VBoxManage showvminfo ubuntu-srv-p5 --machinereadable | grep -E "^(name|ostype|cpus|memory|nic1|\"SATA-0-0\")="
+name="ubuntu-srv-p5"
+ostype="Ubuntu 24.04 LTS (Noble Numbat) (64-bit)"
+memory=2048
+cpus=2
+"SATA-0-0"="/home/vec70r/VirtualBox VMs/ubuntu-srv-p5/ubuntu-srv-p5.vdi"
+nic1="nat"
+$ VBoxManage showmediuminfo disk "$HOME/VirtualBox VMs/ubuntu-srv-p5/ubuntu-srv-p5.vdi" | grep -E "^(Format variant|Capacity|Size on disk)"
+Format variant: dynamic default
+Capacity:       20480 MBytes
+Size on disk:   2 MBytes

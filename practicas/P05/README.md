@@ -5,12 +5,13 @@
 | **Institución** | Instituto Politécnico Nacional · Escuela Superior de Cómputo |
 | **Unidad de aprendizaje** | Sistemas Distribuidos · grupo 7CV1 · semestre 27/1 |
 | **Alumno** | Hernández Ramírez Lizandro (`vec70rr`) |
-| **Equipo usado** | Laptop con Ubuntu 24.04.4 LTS (kernel 7.0), 16 GB de RAM, VT-x activo · Docker 29.1.3 · Compose 2.40.3 · Kind 0.25.0 · kubectl 1.35 |
+| **Equipo usado** | Laptop con Ubuntu 24.04.4 LTS (kernel 7.0), 16 GB de RAM, VT-x activo · VirtualBox 7.2.24 · Docker 29.1.3 · Compose 2.40.3 · Kind 0.25.0 · kubectl 1.35 |
 | **Entrega** | Este archivo, su versión PDF `P5_HernandezRamirezLizandro_7CV1.pdf` y el código en esta carpeta |
 
 > Las capturas de terminal en [`evidencias/P05/`](../../evidencias/P05/) se generaron a partir de la
 > salida real de cada comando, que también se guardó en `.txt` junto a cada imagen. Las capturas
-> «navegador» son de Chromium sin interfaz (headless) apuntando a la URL indicada en la barra.
+> «navegador» son de Chromium sin interfaz (headless) apuntando a la URL indicada en la barra. Las de la
+> actividad 1 son de la consola de la VM (`VBoxManage controlvm … screenshotpng`) y de VirtualBox Manager.
 
 **Código fuente (esta carpeta):**
 
@@ -23,24 +24,82 @@
 
 ---
 
-## Actividad 1. Creación y administración de máquinas virtuales — PENDIENTE
+## Actividad 1. Creación y administración de máquinas virtuales
 
-Esta laptop no tiene VirtualBox ni VMware Workstation, y su instalación requiere permisos de
-administrador. El equipo tiene Secure Boot activo y un kernel 7.0, así que el módulo de VirtualBox
-debe compilarse y firmarse (inscribir la llave MOK y reiniciar). La actividad se completa cuando
-VirtualBox esté instalado; las capturas irán en `evidencias/P05/P05_A1_*.png`:
+**Hipervisor:** VirtualBox 7.2.24 sobre la misma laptop. `VBoxManage list hostinfo` confirma que el
+procesador (Intel Core i7-13650HX) tiene virtualización por hardware y paginación anidada. Como el
+equipo tiene Secure Boot activo, primero se firmaron los módulos `vboxdrv`, `vboxnetflt` y
+`vboxnetadp` con una llave MOK inscrita en el firmware. Las capturas de la consola de la VM se
+tomaron con `VBoxManage controlvm ubuntu-srv-p5 screenshotpng`, que guarda exactamente lo que
+muestra la pantalla virtual. Las de VirtualBox Manager son de la ventana real.
 
-- [ ] VM Ubuntu Server 24.04 LTS: 2 vCPU, 2 GB RAM, disco dinámico de 20 GB, red NAT, instalación del SO
-- [ ] Snapshot inicial → instalar `nginx` → segundo snapshot → restaurar el primero y comprobar que `nginx` ya no está
-- [ ] Cambiar la RAM con la VM apagada y encendida, y documentar qué permite el cambio en caliente
-- [ ] Exportar la VM a OVA y explicar qué contiene
+| Paso | Qué hice | Qué observé | Evidencia |
+|---|---|---|---|
+| 2. Crear la VM | `VBoxManage createvm` con tipo `Ubuntu24_LTS_64`, `--cpus 2 --memory 2048 --nic1 nat` y un VDI de 20 480 MB en variante *Standard* (dinámico) en un controlador SATA | El disco recién creado ocupaba **2 MB** en el anfitrión aunque su capacidad es de 20 GB. VirtualBox Manager muestra 2048 MB, 2 procesadores, paginación anidada, paravirtualización KVM y adaptador NAT | `P05_A1_01_crear_vm.png`, `P05_A1_01_virtualbox_detalles.png` |
+| 2. Instalar el SO | ISO `ubuntu-24.04.5-live-server-amd64.iso` (SHA-256 comprobado con el `SHA256SUMS` de releases.ubuntu.com) e instalación desatendida con `VBoxManage unattended install`, que genera la configuración *autoinstall* de Subiquity, crea el usuario `vec70rr` e instala las Guest Additions | La instalación tardó unos 8 minutos. Ya instalado, el sistema llegó al login en unos 42 segundos. Dentro de la VM se ven Ubuntu 24.04.5 LTS, kernel 6.8, 2 vCPU, 1.9 GiB de RAM, disco de 20 GB e IP 10.0.2.15/24 con la puerta de enlace 10.0.2.2 del NAT de VirtualBox | `P05_A1_02_instalar_so.png`, `P05_A1_02_instalar_so_ventana.png`, `P05_A1_03_so_instalado.png` |
+| 3. Snapshots | Comprobé que `nginx` no existía, tomé `01-inicial`, instalé `nginx` (servicio `active`, `HTTP/1.1 200 OK`), apagué y tomé `02-con-nginx`, restauré `01-inicial` y volví a arrancar | Tras restaurar, `dpkg` dice que el paquete no está instalado y el puerto 80 no responde. En VirtualBox Manager se ve el árbol `01-inicial → 02-con-nginx` y el estado actual colgando de `01-inicial` | `P05_A1_04_antes_sin_nginx.png`, `P05_A1_05_nginx_instalado.png`, `P05_A1_04_snapshots.png`, `P05_A1_04_snapshots_gui.png`, `P05_A1_06_restaurado_sin_nginx.png` |
+| 4. RAM encendida | Con la VM corriendo: `VBoxManage modifyvm --memory 3072`, y después los cambios que sí admite `controlvm` | `modifyvm` falla con «*already locked for a session*». En caliente sí se aplicaron el límite de CPU (`cpuexecutioncap 50`) y una regla de reenvío de puertos NAT (2222 → 22). El globo de memoria (`guestmemoryballoon 768`) quedó configurado, pero la métrica `Guest/RAM/Usage/Balloon` siguió en 0 kB: el invitado no lo infló | `P05_A1_07_ram_encendida.png`, `P05_A1_07_ram_encendida_guest.png` |
+| 4. RAM apagada | Apagué la VM y repetí `modifyvm --memory 3072`, arranqué y revisé `free -h`. Al final regresé a 2048 MB | Con la VM apagada el cambio se aceptó sin error y el invitado vio 2.9 GiB (`MemTotal` 3 044 024 kB) | `P05_A1_08_ram_apagada.png`, `P05_A1_08_ram_apagada_guest.png` |
+| 5. Exportar | `VBoxManage export --ovf20 --manifest` a `ubuntu-srv-p5.ova` y revisión del archivo con `tar` y con `VBoxManage import --dry-run` | El OVA pesa 2.8 GB y contiene tres archivos: el descriptor `.ovf`, el disco `-disk001.vmdk` y el manifiesto `.mf` con el SHA-256 de los otros dos. El simulacro de importación reconoce la VM: Ubuntu 24.04, 2 CPU, 2048 MB, NAT y el disco | `P05_A1_09_exportar_ova.png` |
+
+**Qué se puede cambiar en caliente y qué no.** La memoria base, el número de vCPU (si no se activó
+*CPU hot-plug* con la VM apagada), el chipset, el firmware y los controladores de disco solo se
+cambian con la VM apagada: con la VM encendida, `modifyvm` ni siquiera obtiene el candado de
+escritura sobre la configuración. VirtualBox explica que, normalmente, para cambiar la memoria hay
+que apagar la VM, y que la única vía en caliente es el *memory ballooning*. Con ese mecanismo las
+Guest Additions reservan memoria dentro del kernel del invitado para que VirtualBox la reasigne a
+otra VM; esa memoria no vuelve como memoria libre al anfitrión (Oracle, s.f.-f). Por eso el globo no
+cambia el `MemTotal` del invitado, y en esta prueba ni siquiera llegó a inflarse. Las vCPU se pueden
+agregar o quitar en caliente con `controlvm plugcpu/unplugcpu` solo si antes se activó
+`--cpu-hotplug on` con la VM apagada y el invitado lo soporta. Linux admite agregar y quitar CPU;
+Windows solo agregar (Oracle, s.f.-g). En cambio, sí se modifican en caliente el límite de CPU, las
+reglas de NAT, el estado del cable de red, el modo de los adaptadores, los medios ópticos y USB.
+Estas restricciones son las mismas en la nube: en Compute Engine o en EC2, cambiar el tipo de
+máquina (vCPU y RAM) exige detener la instancia.
+
+**Qué contiene un OVA y por qué sirve para la portabilidad.** OVF (Open Virtualization Format) es un
+estándar multiplataforma para empaquetar *appliances* virtuales: una o varias imágenes de disco
+(normalmente VMDK) y un descriptor XML `.ovf` con la configuración de la VM. Un OVA es ese mismo
+conjunto empacado en un solo archivo TAR, por eso cualquier herramienta TAR puede abrirlo
+(Oracle, s.f.-e); `tar -tvf` lo confirmó. El descriptor no habla de «VirtualBox», sino de recursos
+CIM genéricos (`rasd:VirtualQuantity` 2 para la CPU y 2048 para la memoria, tipo de SO, adaptador de
+red, controlador). El disco va en VMDK *streamOptimized*, un formato comprimido que VMware, Proxmox y
+otros hipervisores pueden importar. El manifiesto `.mf` permite verificar que nada se corrompió al
+copiar el archivo. Hay una limitación: OVF no describe snapshots, así que se exporta solo el estado
+actual con el disco «aplanado» (Oracle, s.f.-e). Se ve en el VMDK exportado, con
+`parentCID=ffffffff` (sin padre) y 41 943 040 sectores (20 GiB), aunque la VM tenía dos snapshots.
+
+**Incidente durante la práctica.** El primer intento de snapshot fue en vivo (`--live`, con la VM
+encendida). Se quedó pegado más de 20 minutos guardando la RAM, con el proceso de la VM al 110 % de
+CPU sin escribir datos. Hubo que terminar ese proceso y quitar del `.vbox` el disco diferencial vacío
+que dejó, porque impedía volver a registrar la VM. Todos los snapshots de la tabla se tomaron con la
+VM apagada: no guardan memoria y se crearon en menos de un segundo. Además, el primer `restore` falló
+porque la ventana de la VM seguía cerrando su sesión. Se repitió unos segundos después y esa salida
+es la que aparece en `P05_A1_04_snapshots.txt`. En `P05_A1_02_instalar_so.txt` la contraseña de la
+VM se reemplazó por asteriscos.
+
+![Creación de la VM](../../evidencias/P05/P05_A1_01_crear_vm.png)
+![VirtualBox Manager: detalles de la VM](../../evidencias/P05/P05_A1_01_virtualbox_detalles.png)
+![Instalación desatendida](../../evidencias/P05/P05_A1_02_instalar_so.png)
+![Instalador en la ventana de la VM](../../evidencias/P05/P05_A1_02_instalar_so_ventana.png)
+![SO instalado](../../evidencias/P05/P05_A1_03_so_instalado.png)
+![Antes del snapshot: sin nginx](../../evidencias/P05/P05_A1_04_antes_sin_nginx.png)
+![nginx instalado](../../evidencias/P05/P05_A1_05_nginx_instalado.png)
+![Snapshots con VBoxManage](../../evidencias/P05/P05_A1_04_snapshots.png)
+![Árbol de snapshots](../../evidencias/P05/P05_A1_04_snapshots_gui.png)
+![Restaurado: sin nginx](../../evidencias/P05/P05_A1_06_restaurado_sin_nginx.png)
+![RAM con la VM encendida](../../evidencias/P05/P05_A1_07_ram_encendida.png)
+![RAM vista por el invitado (encendida)](../../evidencias/P05/P05_A1_07_ram_encendida_guest.png)
+![RAM con la VM apagada](../../evidencias/P05/P05_A1_08_ram_apagada.png)
+![RAM vista por el invitado tras el cambio](../../evidencias/P05/P05_A1_08_ram_apagada_guest.png)
+![Exportación OVA](../../evidencias/P05/P05_A1_09_exportar_ova.png)
 
 ### Preguntas de reflexión
 
 
 **a) NAT vs. Bridge.** En modo NAT la VM se comporta como un equipo detrás de un router: VirtualBox le asigna por DHCP una dirección en una red privada propia (la primera interfaz NAT usa 10.0.2.0/24), la VM puede salir a Internet y al anfitrión, pero es invisible e inalcanzable desde fuera a menos que configure reenvío de puertos (Oracle, s.f.-a). En modo Bridge, VirtualBox se conecta directamente a una tarjeta de red física del anfitrión e intercambia paquetes con la red real, así que la VM aparece como un equipo más de la LAN, con su propia IP del router o DHCP de la red, y el tráfico fluye en ambos sentidos con el anfitrión, otras VMs y la red externa (Oracle, s.f.-a). NAT lo usaría para un laboratorio aislado o para una VM que solo necesita descargar paquetes (como la VM de la actividad 1, que solo necesita `apt install nginx`), porque no expone servicios a la red y no depende de que la red del lugar entregue IPs. Bridge lo usaría cuando la VM debe ofrecer un servicio a otros equipos de la red (un servidor web o de base de datos de prueba accesible desde otra computadora, o un clúster de varias VMs en máquinas distintas), sabiendo que en redes institucionales con filtrado por MAC o portal cautivo puede no obtener dirección.
 
-**b) Disco dinámico vs. tamaño fijo.** Un disco dinámico arranca casi vacío y el archivo crece en el anfitrión conforme el invitado escribe sectores, hasta la capacidad máxima; un disco fijo reserva desde el principio un archivo del tamaño completo, y su creación puede tardar bastante según el tamaño y la velocidad del disco (Oracle, s.f.-b). La ventaja del dinámico es el ahorro de espacio y la rapidez para crearlo y copiarlo (un disco de 20 GB virtuales ocupa en el anfitrión solo lo que realmente usa Ubuntu Server). El fijo tiene mejor rendimiento en escritura: el manual de VirtualBox indica que, mientras el archivo dinámico no se estabiliza, las escrituras pueden ser más lentas que con un disco fijo, porque cada vez que crece hay que asignar bloques nuevos y actualizar los metadatos del archivo; la diferencia se vuelve despreciable cuando el disco ya alcanzó su tamaño de trabajo (Oracle, s.f.-b). En un laboratorio prefiero el dinámico; en una base de datos con mucha escritura usaría el fijo. Otra desventaja del dinámico es que permite sobrecomprometer el espacio del anfitrión: si varias VMs crecen al mismo tiempo, el disco físico se puede llenar.
+**b) Disco dinámico vs. tamaño fijo.** Un disco dinámico arranca casi vacío y el archivo crece en el anfitrión conforme el invitado escribe sectores, hasta la capacidad máxima; un disco fijo reserva desde el principio un archivo del tamaño completo, y su creación puede tardar bastante según el tamaño y la velocidad del disco (Oracle, s.f.-b). La ventaja del dinámico es el ahorro de espacio y la rapidez para crearlo y copiarlo (un disco de 20 GB virtuales ocupa en el anfitrión solo lo que realmente usa Ubuntu Server). En la actividad 1 el VDI recién creado ocupaba 2 MB y, con Ubuntu Server y las Guest Additions instalados, 5.9 GB. El fijo tiene mejor rendimiento en escritura: el manual de VirtualBox indica que, mientras el archivo dinámico no se estabiliza, las escrituras pueden ser más lentas que con un disco fijo, porque cada vez que crece hay que asignar bloques nuevos y actualizar los metadatos del archivo; la diferencia se vuelve despreciable cuando el disco ya alcanzó su tamaño de trabajo (Oracle, s.f.-b). En un laboratorio prefiero el dinámico; en una base de datos con mucha escritura usaría el fijo. Otra desventaja del dinámico es que permite sobrecomprometer el espacio del anfitrión: si varias VMs crecen al mismo tiempo, el disco físico se puede llenar.
 
 **c) ¿Por qué la nube no usa VirtualBox ni Workstation, y qué hipervisor usa cada proveedor?** Los hipervisores Tipo 2 corren como una aplicación sobre un sistema operativo de propósito general, lo que añade una capa de planificación, controladores y superficie de ataque que no aporta nada a un servidor dedicado a hospedar VMs de miles de clientes. Un proveedor de nube necesita un hipervisor Tipo 1 mínimo y endurecido, con migración en vivo, aprovisionamiento por API, aislamiento fuerte entre inquilinos y descarga de red y almacenamiento a hardware especializado; además, las licencias de escritorio no contemplan ese uso. Lo que usa cada uno hoy: **AWS** empezó con Xen (con el dominio privilegiado Dom0), y desde la familia C5 (2017) el Nitro System eliminó Dom0: el hipervisor actual es «un hipervisor minimizado, desarrollado a la medida, basado en KVM», y las funciones de red, almacenamiento y gestión se descargaron a tarjetas Nitro dedicadas (Amazon Web Services, s.f.-a). **Azure** usa el «Azure hypervisor», que Microsoft documenta como basado en Windows Hyper-V, con límites de seguridad entre las particiones invitadas y la partición anfitriona privilegiada (Microsoft, s.f.-a). **Google Cloud** usa KVM; Google explicó que lo endureció reduciendo las instrucciones emuladas, eliminando componentes no usados y sustituyendo QEMU por un componente de espacio de usuario propio (Honig y Porter, 2017). Es decir, dos de los tres grandes corren sobre KVM, el mismo núcleo que usa Proxmox VE.
 
@@ -326,7 +385,7 @@ La calificación de madurez es mía y combina adopción en producción, estabili
 
 ### El futuro de la virtualización: de las máquinas virtuales a los microsegundos
 
-Cuando creé mi primera máquina virtual en VirtualBox para esta práctica, tardó cerca de un minuto en arrancar Ubuntu Server. Minutos después, `docker run` levantó un nginx casi al instante. Esa diferencia resume medio siglo de historia: cada generación de virtualización quita una capa de lo que hay que arrancar y empaquetar, y con eso cambia lo que se puede construir encima. En este ensayo reviso esa evolución, el sacudón que provocó Broadcom al comprar VMware, lo que espero que domine en los próximos cinco años y lo que todo esto significa para México y para quienes egresamos del IPN.
+Cuando creé mi primera máquina virtual en VirtualBox para esta práctica, tardó unos 40 segundos en arrancar Ubuntu Server. Ese mismo día, `docker run` levantó un nginx casi al instante. Esa diferencia resume medio siglo de historia: cada generación de virtualización quita una capa de lo que hay que arrancar y empaquetar, y con eso cambia lo que se puede construir encima. En este ensayo reviso esa evolución, el sacudón que provocó Broadcom al comprar VMware, lo que espero que domine en los próximos cinco años y lo que todo esto significa para México y para quienes egresamos del IPN.
 
 #### Un patrón de abstracción progresiva
 
@@ -357,6 +416,7 @@ El efecto de fondo fue romper la inercia. Gartner estima que 35 % de las cargas 
 Por primera vez, esta infraestructura está físicamente cerca. Oracle abrió en 2022 la primera región de un hiperscalador en México, en Querétaro, y una segunda en Monterrey en 2023 (Oracle, 2022, 2023); Microsoft abrió México Central en Querétaro en mayo de 2024 (Microsoft, 2024); Google abrió su región de Querétaro en diciembre de 2024 (Lopez y Velazquez, 2024), y AWS lanzó su región México (Central) en enero de 2025 con un compromiso de inversión de 5 mil millones de dólares en quince años (Wiggers, 2025). Para bancos, gobierno y salud, que tienen requisitos de residencia de datos, esto elimina el principal pretexto para no migrar, y para las empresas medianas con VMware llega justo cuando Broadcom las obliga a replantear su plataforma.
 
 No encontré estadísticas públicas confiables sobre cuántas empresas mexicanas están migrando de VMware, lo cual ya dice algo: hay una oportunidad para estudiarlo. Para quienes egresamos del IPN, la lección práctica es que no basta con saber usar una herramienta. Lo que pesa es entender las capas, para elegir entre una VM, un contenedor, una microVM o un módulo Wasm según el problema, y para dirigir migraciones como las que provocó Broadcom. Las empresas mexicanas van a necesitar ingenieros que sepan operar KVM y Kubernetes, migrar cargas sin interrumpir el negocio y diseñar con cómputo confidencial cuando los datos lo exijan.
+
 ---
 
 *Conteo de palabras: 1,183 (cuerpo y subtítulos, sin el título; contado con `wc -w`). Sin las citas entre paréntesis ni los subtítulos: 1,109.*
@@ -365,7 +425,7 @@ No encontré estadísticas públicas confiables sobre cuántas empresas mexicana
 
 ## Conclusiones
 
-Ejecutar las tres capas en la misma máquina me dejó clara la escala de la virtualización. Una imagen distroless de 13.5 MB contra una de 477 MB con el mismo programa resume por qué la nube empaqueta cada vez menos. Kubernetes repuso un pod borrado en menos de 3 segundos y cambió de versión sin cortar el servicio; eso es lo que el proyecto integrador aprovecha en GKE. También vi un costo práctico: el `docker system prune -a` del manual habría borrado imágenes de otro proyecto, y por eso etiqueté todo lo de la práctica para limpiar solo eso. La parte de máquinas virtuales locales queda pendiente de instalar VirtualBox. Las preguntas de esa actividad ya están respondidas con la documentación oficial.
+Ejecutar las tres capas en la misma máquina me dejó clara la escala de la virtualización. Una imagen distroless de 13.5 MB contra una de 477 MB con el mismo programa resume por qué la nube empaqueta cada vez menos. Kubernetes repuso un pod borrado en menos de 3 segundos y cambió de versión sin cortar el servicio; eso es lo que el proyecto integrador aprovecha en GKE. También vi un costo práctico: el `docker system prune -a` del manual habría borrado imágenes de otro proyecto, y por eso etiqueté todo lo de la práctica para limpiar solo eso. Con VirtualBox vi el otro extremo: una VM de 2 GB arranca en unos 40 segundos, un snapshot con la VM apagada se toma en menos de un segundo, pero uno en vivo se atoró guardando la RAM, y la memoria solo se puede cambiar con la VM apagada. Exportarla a OVA produjo un archivo de 2.8 GB que cualquier hipervisor compatible con OVF puede importar.
 
 ## Referencias
 
@@ -454,6 +514,12 @@ Oracle. (s.f.-b). *Virtual storage*. Oracle VirtualBox User Manual. Consultado e
 Oracle. (s.f.-c). *Kubernetes Engine pricing*. Consultado el 15 de diciembre de 2026, de https://www.oracle.com/cloud/cloud-native/kubernetes-engine/pricing/
 
 Oracle. (s.f.-d). *Comparing enhanced clusters with basic clusters*. Oracle Cloud Infrastructure Documentation. Consultado el 15 de diciembre de 2026, de https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengcomparingenhancedwithbasicclusters_topic.htm
+
+Oracle. (s.f.-e). *Working with virtual machines* (secciones «Snapshots» y «Importing and exporting virtual machines»). Oracle VirtualBox User Manual. Consultado el 15 de diciembre de 2026, de https://www.virtualbox.org/manual/topics/working-with-vms.html
+
+Oracle. (s.f.-f). *Guest Additions* (sección «Memory ballooning»). Oracle VirtualBox User Manual. Consultado el 15 de diciembre de 2026, de https://www.virtualbox.org/manual/topics/guestadditions.html
+
+Oracle. (s.f.-g). *Advanced topics* (sección «CPU hot-plugging»). Oracle VirtualBox User Manual. Consultado el 15 de diciembre de 2026, de https://www.virtualbox.org/manual/topics/AdvancedTopics.html
 
 Podman. (s.f.). *podman(1)*. Podman Documentation. Consultado el 15 de diciembre de 2026, de https://docs.podman.io/en/latest/markdown/podman.1.html
 
