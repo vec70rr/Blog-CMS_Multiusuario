@@ -1,0 +1,10 @@
+$ VBoxManage showvminfo ubuntu-srv-p5 | grep -E "^State|^Memory size"
+Memory size:                 2048MB
+State:                       powered off (since 2026-12-16T00:52:29.000000000)
+$ VBoxManage modifyvm ubuntu-srv-p5 --memory 3072
+$ VBoxManage showvminfo ubuntu-srv-p5 | grep -E "^Memory size"
+Memory size:                 3072MB
+$ VBoxManage modifyvm ubuntu-srv-p5 --memory 2048
+$ VBoxManage showvminfo ubuntu-srv-p5 | grep -E "^State|^Memory size"
+Memory size:                 2048MB
+State:                       powered off (since 2026-12-16T01:03:41.752000000)

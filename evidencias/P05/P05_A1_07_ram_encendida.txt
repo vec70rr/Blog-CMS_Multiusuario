@@ -1,0 +1,19 @@
+$ VBoxManage showvminfo ubuntu-srv-p5 | grep -E "^State|^Memory size"
+Memory size:                 2048MB
+State:                       running (since 2026-12-16T00:50:36.564000000)
+$ VBoxManage modifyvm ubuntu-srv-p5 --memory 3072
+VBoxManage: error: The machine 'ubuntu-srv-p5' is already locked for a session (or being unlocked)
+VBoxManage: error: Details: code VBOX_E_INVALID_OBJECT_STATE (0x80bb0007), component MachineWrap, interface IMachine, callee nsISupports
+VBoxManage: error: Context: "LockMachine(a->session, LockType_Write)" at line 901 of file VBoxManageModifyVM.cpp
+$ VBoxManage controlvm ubuntu-srv-p5 guestmemoryballoon 768
+$ VBoxManage controlvm ubuntu-srv-p5 cpuexecutioncap 50
+$ VBoxManage controlvm ubuntu-srv-p5 natpf1 "ssh,tcp,127.0.0.1,2222,,22"
+$ VBoxManage showvminfo ubuntu-srv-p5 | grep -E "^Memory size|^CPU exec cap|Rule\(0\)"
+Memory size:                 2048MB
+CPU exec cap:                50%
+NIC 1 Rule(0):   name = ssh, protocol = tcp, host ip = 127.0.0.1, host port = 2222, guest ip = , guest port = 22
+$ VBoxManage metrics query ubuntu-srv-p5 Guest/RAM/Usage/Total,Guest/RAM/Usage/Balloon
+Object          Metric                                   Values
+--------------- ---------------------------------------- --------------------------------------------
+ubuntu-srv-p5   Guest/RAM/Usage/Total                    2014912 kB
+ubuntu-srv-p5   Guest/RAM/Usage/Balloon                  0 kB

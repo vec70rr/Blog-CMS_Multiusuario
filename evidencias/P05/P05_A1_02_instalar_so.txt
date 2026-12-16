@@ -1,0 +1,34 @@
+$ VBoxManage unattended install ubuntu-srv-p5 --iso="$HOME/VirtualBox VMs/iso/ubuntu-24.04.5-live-server-amd64.iso" --user=vec70rr --password=******** --full-user-name="Lizandro Hernandez" --hostname=ubuntu-srv-p5.local --locale=es_MX --time-zone=America/Mexico_City --install-additions --start-vm=gui
+VBoxManage: info: Starting unattended installation of Ubuntu24_LTS_64 in machine 'ubuntu-srv-p5' (3ec35ff8-3426-475e-a441-f20ff3e34590).
+VBoxManage: info: Using values:
+                           isoPath = /home/vec70r/VirtualBox VMs/iso/ubuntu-24.04.5-live-server-amd64.iso
+                              user = vec70rr
+                          password = ********
+                     user-password = ********
+                    admin-password = 
+                      fullUserName = Lizandro Hernandez
+                        productKey = 
+                  additionsIsoPath = /usr/share/virtualbox/VBoxGuestAdditions.iso
+             installGuestAdditions = true
+              validationKitIsoPath = 
+            installTestExecService = false
+                            locale = es_MX
+                           country = CT
+                          timeZone = America/Mexico_City
+                             proxy = 
+                          hostname = ubuntu-srv-p5.local
+       packageSelectionAdjustments = 
+                 auxiliaryBasePath = /home/vec70r/VirtualBox VMs/ubuntu-srv-p5/Unattended-3ec35ff8-3426-475e-a441-f20ff3e34590-
+                        imageIndex = 1
+                scriptTemplatePath = /usr/share/virtualbox/UnattendedTemplates/ubuntu_autoinstall_user_data
+     postInstallScriptTemplatePath = /usr/share/virtualbox/UnattendedTemplates/ubuntu_postinstall.sh
+                postInstallCommand = 
+      extraInstallKernelParameters =  autoinstall ds=nocloud\;s=/cdrom/
+                          language = en-US
+                  detectedOSTypeId = Ubuntu24_64
+                 detectedOSVersion = 24.04.5 LTS "Noble Numbat"
+                  detectedOSFlavor = Ubuntu-Server 
+               detectedOSLanguages = en-US
+                   detectedOSHints = 
+VBoxManage: info: Waiting for VM 'ubuntu-srv-p5' to power on...
+VBoxManage: info: VM 'ubuntu-srv-p5' (3ec35ff8-3426-475e-a441-f20ff3e34590) has been successfully started.
